@@ -9,10 +9,11 @@
 		towns: Town[];
 		icons: IconMappings;
 		days: DayData[];
+		showSunshine: boolean;
 		selectedDayIndex?: number;
 	}
 
-	let { town, towns, icons, days, selectedDayIndex = $bindable(0) }: Props = $props();
+	let { town, towns, icons, days, showSunshine, selectedDayIndex = $bindable(0) }: Props = $props();
 </script>
 
 <div class="mx-auto max-w-[1248px] px-3 pt-5 pb-8 md:px-6 md:pt-9">
@@ -28,7 +29,7 @@
 
 	<main>
 		<div class="mt-5 md:mt-8">
-			<WeekChart {days} {icons} bind:selectedDayIndex />
+			<WeekChart {days} {icons} {showSunshine} bind:selectedDayIndex />
 			<DayDetail {days} {icons} {selectedDayIndex} />
 		</div>
 

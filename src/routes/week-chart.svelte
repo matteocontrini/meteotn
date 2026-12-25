@@ -13,19 +13,23 @@
 		SLOT_HOURS
 	} from '$lib/forecast';
 	import { curveMonotoneX, line } from 'd3-shape';
+	import { untrack } from 'svelte';
 	import DropIcon from './drop-icon.svelte';
 
 	interface Props {
 		days: DayData[];
 		icons: IconMappings;
+		showSunshine: boolean;
 		selectedDayIndex?: number;
 	}
 
-	let { days, icons, selectedDayIndex = $bindable(0) }: Props = $props();
+	let { days, icons, showSunshine, selectedDayIndex = $bindable(0) }: Props = $props();
 
 	let plotElement: HTMLDivElement;
 	let hoveredIndex = $state<number | null>(null);
 	let isPointerNearLine = $state(false);
+	// Read the saved choice only once, so that a data refresh can't undo a click
+	let isSunshineVisible = $state(untrack(() => showSunshine));
 
 	// Place slots by local hour, so that all days have the same width when the clock changes
 	let slots = $derived(
@@ -80,6 +84,17 @@
 		return (millimeters / axes.maxRain) * 100;
 	}
 
+	function sunshineOpacity(hours: number): number {
+		return 0.07 + 0.43 * Math.min(1, hours / SLOT_HOURS) ** 1.3;
+	}
+
+	function toggleSunshine() {
+		isSunshineVisible = !isSunshineVisible;
+
+		const value = isSunshineVisible ? 'visible' : 'hidden';
+		document.cookie = `sunshine=${value}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+	}
+
 	// Keep the label away from the temperature line and from the pointer
 	function getTemperatureLabelTransform(index: number): string {
 		if (isPointerNearLine) return 'translate(-50%, calc(-100% - 26px))';
@@ -117,6 +132,44 @@
 		hoveredIndex = index;
 	}
 </script>
+
+<div class="-mt-3.5 mb-1.5 flex justify-end md:-mt-6 md:mb-2">
+	<button
+		type="button"
+		role="switch"
+		aria-checked={isSunshineVisible}
+		onclick={toggleSunshine}
+		class="flex h-11 cursor-pointer items-center gap-2 px-1 text-[15px] md:text-base"
+	>
+		<svg
+			aria-hidden="true"
+			viewBox="0 0 20 20"
+			stroke-width="2"
+			stroke-linecap="round"
+			class="size-5 shrink-0 fill-[#fbc700] stroke-[#d9822b]"
+		>
+			<circle cx="10" cy="10" r="4.5" />
+			<path
+				d="M10 2v1.5M10 16.5V18M2 10h1.5M16.5 10H18M4.5 4.5l1 1M14.5 14.5l1 1M15.5 4.5l-1 1M5.5 14.5l-1 1"
+			/>
+		</svg>
+		Soleggiamento
+		<span
+			aria-hidden="true"
+			class={[
+				'relative h-5 w-9 rounded-full transition-colors',
+				isSunshineVisible ? 'bg-[#d98a00]' : 'bg-[#9fb4c4]'
+			]}
+		>
+			<span
+				class={[
+					'absolute top-0.5 left-0.5 size-4 rounded-full bg-white transition-transform motion-reduce:transition-none',
+					{ 'translate-x-4': isSunshineVisible }
+				]}
+			></span>
+		</span>
+	</button>
+</div>
 
 <div
 	class={['chart relative pr-[22px] pl-7 lg:pr-[60px] lg:pl-12', { 'has-gusts': gusts.length > 0 }]}
@@ -190,6 +243,19 @@
 			{/each}
 
 			<div bind:this={plotElement} class="plot absolute inset-x-0">
+				{#if isSunshineVisible}
+					{#each slots as { forecast, position } (position)}
+						{#if forecast.sunshineDuration > 0}
+							<div
+								class="absolute inset-y-0 bg-[#ffc800]"
+								style:left={left(position)}
+								style:width={left(SLOT_HOURS)}
+								style:opacity={sunshineOpacity(forecast.sunshineDuration)}
+							></div>
+						{/if}
+					{/each}
+				{/if}
+
 				{#each axes.lines as { position, temperature, rain } (position)}
 					<div
 						class={[

@@ -15,6 +15,7 @@ let iconsCache: IconMappings | null = null;
 let townsCache: Town[] | null = null;
 
 const DESIGN_COOKIE = 'design';
+const SUNSHINE_COOKIE = 'sunshine';
 
 export const load = async ({ params, cookies }) => {
 	let { town: slug } = params;
@@ -24,7 +25,10 @@ export const load = async ({ params, cookies }) => {
 
 	slug = createTownSlug(slug);
 
-	const [icons, towns] = await Promise.all([iconsCache ?? fetchIcons(), townsCache ?? fetchTowns()]);
+	const [icons, towns] = await Promise.all([
+		iconsCache ?? fetchIcons(),
+		townsCache ?? fetchTowns()
+	]);
 	iconsCache = icons;
 	townsCache = towns;
 
@@ -79,7 +83,8 @@ export const load = async ({ params, cookies }) => {
 		towns,
 		icons,
 		days,
-		isClassicDesign: cookies.get(DESIGN_COOKIE) === 'classic'
+		isClassicDesign: cookies.get(DESIGN_COOKIE) === 'classic',
+		showSunshine: cookies.get(SUNSHINE_COOKIE) === 'visible'
 	};
 };
 

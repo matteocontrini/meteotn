@@ -40,7 +40,14 @@
 	<DesignSwitch design="new" />
 {:else}
 	<div class="bg-mist font-instrument text-ink">
-		<TownPage {town} {towns} {icons} {days} bind:selectedDayIndex />
+		<TownPage
+			{town}
+			{towns}
+			{icons}
+			{days}
+			showSunshine={data.showSunshine}
+			bind:selectedDayIndex
+		/>
 		<DesignSwitch design="classic" />
 	</div>
 {/if}
