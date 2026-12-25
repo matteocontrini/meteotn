@@ -231,7 +231,7 @@
 						onpointermove={() => (activeIndex = index)}
 						class={[
 							'flex min-h-11 w-full cursor-pointer items-center justify-between gap-4 rounded-[7px] px-3 py-1 text-left',
-							{ 'bg-mist': index === activeIndex }
+							{ 'bg-rain/10': index === activeIndex }
 						]}
 					>
 						{@render resultContent(result)}
@@ -260,7 +260,7 @@
 >
 	<div class="flex items-center gap-1">
 		<div
-			class="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-[10px] bg-mist px-3 focus-within:ring-2 focus-within:ring-rain"
+			class="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-[10px] bg-rain/10 px-3 focus-within:ring-2 focus-within:ring-rain"
 		>
 			{@render searchIcon('size-[18px] text-muted')}
 			<input
@@ -286,7 +286,7 @@
 			<button
 				type="button"
 				onclick={() => selectTown(result.slug)}
-				class="flex min-h-13 w-full cursor-pointer items-center justify-between gap-4 rounded-[7px] px-3 py-1 text-left active:bg-mist"
+				class="flex min-h-13 w-full cursor-pointer items-center justify-between gap-4 rounded-[7px] px-3 py-1 text-left active:bg-rain/10"
 			>
 				{@render resultContent(result)}
 			</button>

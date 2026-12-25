@@ -183,7 +183,7 @@
 			{#each days.slice(1) as day, index (day.date)}
 				{#if index !== selectedDayIndex && index + 1 !== selectedDayIndex}
 					<div
-						class="absolute inset-y-0 w-px bg-[#9db2bc]"
+						class="absolute inset-y-0 w-px bg-[#b0c7da]"
 						style:left={left((index + 1) * 24)}
 					></div>
 				{/if}
@@ -194,7 +194,7 @@
 					<div
 						class={[
 							'absolute inset-x-0 h-px',
-							position === 0 ? 'bg-[#6f8a96]' : temperature === 0 ? 'bg-[#93abb6]' : 'bg-[#c6d4da]'
+							position === 0 ? 'bg-[#6f8a96]' : temperature === 0 ? 'bg-[#a2bcd1]' : 'bg-[#d3e2ef]'
 						]}
 						style:bottom={`${position * 100}%`}
 					></div>
