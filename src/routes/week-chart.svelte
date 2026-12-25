@@ -27,7 +27,6 @@
 
 	let plotElement: HTMLDivElement;
 	let hoveredIndex = $state<number | null>(null);
-	let isPointerNearLine = $state(false);
 	// Read the saved choice only once, so that a data refresh can't undo a click
 	let isSunshineVisible = $state(untrack(() => showSunshine));
 
@@ -95,22 +94,6 @@
 		document.cookie = `sunshine=${value}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
 	}
 
-	// Keep the label away from the temperature line and from the pointer
-	function getTemperatureLabelTransform(index: number): string {
-		if (isPointerNearLine) return 'translate(-50%, calc(-100% - 26px))';
-
-		const current = slots[index].forecast.temperature;
-		const previous = slots[index - 1]?.forecast.temperature ?? -Infinity;
-		const next = slots[index + 1]?.forecast.temperature ?? -Infinity;
-
-		if ((current >= previous && current >= next) || index === slots.length - 1) {
-			return 'translate(-50%, calc(-100% - 11px))';
-		}
-		if (current <= previous && current <= next) return 'translate(-50%, 11px)';
-		if (next > previous) return 'translate(calc(-100% - 12px), -50%)';
-		return 'translate(12px, -50%)';
-	}
-
 	function handlePointerMove(event: PointerEvent) {
 		if (event.pointerType === 'touch') return;
 
@@ -123,13 +106,10 @@
 		}
 
 		const position = (pointerX / bounds.width) * totalHours;
-		const index = Math.max(
+		hoveredIndex = Math.max(
 			0,
 			slots.findLastIndex((slot) => slot.position <= position)
 		);
-		const lineY = (temperatureY(slots[index].forecast.temperature) / 100) * bounds.height;
-		isPointerNearLine = Math.abs(pointerY - lineY) < 30;
-		hoveredIndex = index;
 	}
 </script>
 
@@ -376,25 +356,27 @@
 					</span>
 				{/if}
 
-				{#if hovered && hoveredIndex !== null}
+				{#if hovered}
 					{@const { temperature, rainFall, time } = hovered.forecast}
-					<div class="absolute inset-y-0 w-px bg-ink" style:left={left(hovered.position)}></div>
 					<div
-						class="absolute size-3 -translate-1/2 rounded-full bg-temperature ring-2 ring-white"
+						class="hover-mark absolute inset-y-0 w-px bg-ink"
+						style:left={left(hovered.position)}
+					></div>
+					<div
+						class="hover-mark absolute size-3 -translate-1/2 rounded-full bg-temperature ring-2 ring-white"
 						style:left={left(hovered.position)}
 						style:top={`${temperatureY(temperature)}%`}
 					></div>
 					<span
-						class="tooltip bg-[#b4430b]"
+						class="hover-mark tooltip -mt-3 -translate-x-1/2 -translate-y-full bg-[#b4430b]"
 						style:left={left(hovered.position)}
 						style:top={`${temperatureY(temperature)}%`}
-						style:transform={getTemperatureLabelTransform(hoveredIndex)}
 					>
 						{formatTemperature(temperature)}
 					</span>
 					{#if rainFall > 0}
 						<span
-							class="tooltip mb-[5px] -translate-x-1/2 bg-rain"
+							class="hover-mark tooltip mb-[5px] -translate-x-1/2 bg-rain"
 							style:left={left(hovered.position + SLOT_HOURS / 2)}
 							style:bottom={`${rainHeight(rainFall)}%`}
 						>
@@ -402,7 +384,7 @@
 						</span>
 					{/if}
 					<span
-						class="tooltip top-full mt-[7px] -translate-x-1/2 bg-ink"
+						class="hover-mark tooltip top-full mt-[7px] -translate-x-1/2 bg-ink"
 						style:left={left(hovered.position)}
 					>
 						{formatHour(time)}
@@ -447,6 +429,13 @@
 		font-weight: 600;
 		line-height: 22px;
 		white-space: nowrap;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.hover-mark {
+			transition: 60ms ease-out;
+			transition-property: left, top, bottom;
+		}
 	}
 
 	@media (min-width: 64rem) {
