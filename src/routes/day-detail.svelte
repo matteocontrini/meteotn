@@ -33,12 +33,19 @@
 	const CALM_GUST_BACKGROUND = '#f1ecf9';
 	const EMPTY = '–';
 	const MAX_RAIN_BAR_HEIGHT = 60;
+	const LABEL_COLUMN_WIDTH = 18;
 
 	let day = $derived(days[selectedDayIndex]);
 	let hours = $derived(day.hourlyForecasts);
 	let currentIndex = $derived(hours.findIndex((hour) => isCurrentTimeSlot(hour.time)));
+	let tableColumnWidth = $derived((100 - LABEL_COLUMN_WIDTH) / hours.length);
 	let maxRain = $derived(getChartAxes(days).maxRain);
-	let highestRainBar = $derived(Math.max(...hours.map((hour) => rainBarHeight(hour.rainFall))));
+	// Use the rain of the whole week, so that the height doesn't change between days
+	let highestRainBar = $derived(
+		Math.max(
+			...days.flatMap((day) => day.hourlyForecasts.map((hour) => rainBarHeight(hour.rainFall)))
+		)
+	);
 	// Use the temperatures of the whole week, so that days can be compared
 	let temperatures = $derived(
 		days.flatMap(({ hourlyForecasts }) => hourlyForecasts.map((hour) => hour.temperature))
@@ -117,11 +124,19 @@
 		return ((index + 0.5) / hours.length) * 100;
 	}
 
-	/** Divider on the left of a phone column, except at the edges of the current hour */
+	/** Classes for the divider on the left of a column, except at the edges of the current hour */
 	function getDividerClass(index: number): string | undefined {
-		const isCurrentEdge =
-			currentIndex >= 0 && (index === currentIndex || index === currentIndex + 1);
-		return index > 0 && !isCurrentEdge ? 'border-l border-ink/14' : undefined;
+		if (currentIndex >= 0 && (index === currentIndex || index === currentIndex + 1)) {
+			return undefined;
+		}
+		return index === 0
+			? 'md:border-l md:border-hairline'
+			: 'border-l border-ink/14 md:border-hairline';
+	}
+
+	/** Put white under the translucent color, so that the current hour doesn't change it */
+	function getCellBackground({ background }: Cell): string | undefined {
+		return background && `linear-gradient(${background}, ${background}), white`;
 	}
 
 	function rainBarHeight(millimeters: number): number {
@@ -133,8 +148,16 @@
 	}
 </script>
 
-{#snippet hourLabel(hour: HourlyForecast)}
-	<span class={['rounded-md font-semibold', { 'bg-ink text-white': isCurrentTimeSlot(hour.time) }]}>
+{#snippet hourLabel(hour: HourlyForecast, index: number)}
+	<span class="relative md:leading-[22px]">
+		{#if index === currentIndex}
+			<!-- Place the label above the hours without taking space, so that other days have the same layout -->
+			<span
+				class="absolute bottom-full left-1/2 -translate-x-1/2 text-[13px] leading-4 md:text-sm md:leading-[18px]"
+			>
+				ora
+			</span>
+		{/if}
 		{formatHour(hour.time)}
 	</span>
 {/snippet}
@@ -175,10 +198,10 @@
 	</div>
 
 	<!-- Phone: hours on top, then one block per row -->
-	<div class="relative isolate mt-3.5 tabular-nums md:hidden">
+	<div class="relative isolate mt-5 tabular-nums md:hidden">
 		{#if currentIndex >= 0}
 			<div
-				class="absolute inset-y-0 -z-10 rounded-lg bg-[#f1f4f6]"
+				class="absolute -top-4 bottom-0 -z-10 rounded-lg bg-[#f1f4f6]"
 				style:left={`${(currentIndex / hours.length) * 100}%`}
 				style:width={`${100 / hours.length}%`}
 			></div>
@@ -187,12 +210,9 @@
 		<div class="flex">
 			{#each hours as hour, index (hour.time)}
 				<div
-					class="flex min-w-0 flex-1 flex-col items-center justify-end pt-1 pb-1.5 text-[13px] leading-tight font-semibold min-[380px]:text-sm"
+					class="flex min-w-0 flex-1 flex-col items-center pt-1 pb-1.5 text-[13px] leading-tight font-semibold min-[380px]:text-sm"
 				>
-					{#if index === currentIndex}
-						<span class="text-[13px]">ora</span>
-					{/if}
-					<span>{formatHour(hour.time)}</span>
+					{@render hourLabel(hour, index)}
 					{@render hourIcon(hour, 'mt-0.5 size-9')}
 				</div>
 			{/each}
@@ -262,14 +282,12 @@
 			<div class="flex text-[15px]">
 				{#each hours as hour, index (hour.time)}
 					{@const cell = row.getCell(hour)}
-					<!-- Put white under the translucent color, so that the current hour doesn't change it -->
 					<div
 						class={[
 							'flex h-[30px] min-w-0 flex-1 items-center justify-center gap-0.5',
 							getDividerClass(index)
 						]}
-						style:background={cell.background &&
-							`linear-gradient(${cell.background}, ${cell.background}), white`}
+						style:background={getCellBackground(cell)}
 						style:color={cell.color}
 					>
 						{@render cellText(cell)}
@@ -280,64 +298,82 @@
 	</div>
 
 	<div class="md:mt-6 md:flex md:flex-wrap md:items-start md:gap-x-9 md:gap-y-6">
-		<table class="hidden flex-[1_1_640px] table-fixed tabular-nums md:table">
-			<thead>
-				<tr>
-					<th scope="col" class="w-[18%] text-left font-normal text-muted">Ora</th>
-					{#each hours as hour (hour.time)}
-						<th scope="col" class="border-l border-hairline p-0">
-							<div class="flex flex-col items-center gap-0.5">
-								<span class="[&>span]:px-1.5">{@render hourLabel(hour)}</span>
-								{@render hourIcon(hour, 'size-[42px]')}
-							</div>
+		<div class="relative hidden flex-[1_1_640px] md:block">
+			{#if currentIndex >= 0}
+				<div
+					class="absolute -top-[18px] bottom-0 rounded-lg bg-[#f1f4f6]"
+					style:left={`${LABEL_COLUMN_WIDTH + currentIndex * tableColumnWidth}%`}
+					style:width={`${tableColumnWidth}%`}
+				></div>
+			{/if}
+			<table class="relative w-full table-fixed tabular-nums">
+				<thead>
+					<tr class="align-bottom">
+						<th
+							scope="col"
+							class="p-0 text-left font-normal text-muted"
+							style:width={`${LABEL_COLUMN_WIDTH}%`}
+						>
+							<!-- Leave space for the icon below, so that the label is level with the hours -->
+							<div class="mb-[46px] leading-[22px]">Ora</div>
 						</th>
-					{/each}
-				</tr>
-			</thead>
-			<tbody class="[&_td]:border-l [&_td]:border-hairline [&_td]:p-0 [&_td]:text-center">
-				<tr class="h-10">
-					<th scope="row" class="text-left font-normal text-muted">Temperatura</th>
-					{#each hours as hour (hour.time)}
-						<td class="text-[21px] font-semibold">{formatTemperature(hour.temperature)}</td>
-					{/each}
-				</tr>
-				<tr class="h-10">
-					<th scope="row" class="text-left font-normal text-muted">Pioggia (mm)</th>
-					{#each hours as hour (hour.time)}
-						<td>
-							{#if hour.rainFall > 0}
-								{@const drops = getRainDrops(hour.rainFall)}
-								<div class="flex justify-center gap-px">
-									{#each { length: 4 }, index}
-										<DropIcon class={['w-3', index < drops ? 'text-rain' : 'text-[#d3dee8]']} />
-									{/each}
+						{#each hours as hour, index (hour.time)}
+							<th scope="col" class={['p-0', getDividerClass(index)]}>
+								<div class="flex flex-col items-center pt-[5px] pb-1 font-semibold">
+									{@render hourLabel(hour, index)}
+									{@render hourIcon(hour, 'size-[42px]')}
 								</div>
-								<div class="mt-px text-sm leading-[15px]">{formatNumber(hour.rainFall)}</div>
-							{:else}
-								{EMPTY}
-							{/if}
-						</td>
-					{/each}
-				</tr>
-				{#each rows as row (row.label)}
+							</th>
+						{/each}
+					</tr>
+				</thead>
+				<tbody class="[&_td]:p-0 [&_td]:text-center">
 					<tr class="h-10">
-						<th scope="row" class="text-left font-normal text-muted">{row.label}</th>
-						{#each hours as hour (hour.time)}
-							{@const cell = row.getCell(hour)}
-							<td>
-								<div
-									class="mx-0.5 flex h-7 items-center justify-center gap-[3px] rounded-[5px]"
-									style:background-color={cell.background}
-									style:color={cell.color}
-								>
-									{@render cellText(cell)}
-								</div>
+						<th scope="row" class="text-left font-normal text-muted">Temperatura</th>
+						{#each hours as hour, index (hour.time)}
+							<td class={['text-[21px] font-semibold', getDividerClass(index)]}
+								>{formatTemperature(hour.temperature)}</td
+							>
+						{/each}
+					</tr>
+					<tr class="h-10">
+						<th scope="row" class="text-left font-normal text-muted">Pioggia (mm)</th>
+						{#each hours as hour, index (hour.time)}
+							<td class={getDividerClass(index)}>
+								{#if hour.rainFall > 0}
+									{@const drops = getRainDrops(hour.rainFall)}
+									<div class="flex justify-center gap-px">
+										{#each { length: 4 }, drop}
+											<DropIcon class={['w-3', drop < drops ? 'text-rain' : 'text-[#d3dee8]']} />
+										{/each}
+									</div>
+									<div class="mt-px text-sm leading-[15px]">{formatNumber(hour.rainFall)}</div>
+								{:else}
+									{EMPTY}
+								{/if}
 							</td>
 						{/each}
 					</tr>
-				{/each}
-			</tbody>
-		</table>
+					{#each rows as row (row.label)}
+						<tr class="h-10">
+							<th scope="row" class="text-left font-normal text-muted">{row.label}</th>
+							{#each hours as hour, index (hour.time)}
+								{@const cell = row.getCell(hour)}
+								<td class={getDividerClass(index)}>
+									<div
+										class="mx-0.5 flex h-7 items-center justify-center gap-[3px] rounded-[5px]"
+										style:background={getCellBackground(cell)}
+										style:color={cell.color}
+									>
+										{@render cellText(cell)}
+									</div>
+								</td>
+							{/each}
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
 
 		<div class="hidden max-w-[60ch] flex-[1_1_280px] md:block">
 			{#if day.bulletin}
