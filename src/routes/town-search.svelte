@@ -1,112 +1,296 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import type { Town } from '$lib/api';
-	import { getRecentTowns, addRecentTown, type RecentTown } from '$lib/recent-towns';
-	import { onMount } from 'svelte';
+	import { addRecentTown, getRecentTowns, type RecentTown } from '$lib/recent-towns';
 
 	interface Props {
+		town: Town;
 		towns: Town[];
 	}
 
-	let { towns }: Props = $props();
+	let { town, towns }: Props = $props();
 
-	let searchQuery = $state('');
-	let isSearchFocused = $state(false);
+	let query = $state('');
+	let isOpen = $state(false);
+	let activeIndex = $state(0);
 	let recentTowns = $state<RecentTown[]>([]);
-	let searchResults = $derived(
-		searchQuery.trim().length >= 2
-			? towns
-				.filter((t) => t.name.toLowerCase().includes(searchQuery.toLowerCase()))
-				.sort((a, b) => a.name.localeCompare(b.name))
-			: []
-	);
+	let dialogElement: HTMLDialogElement;
+	let inputElement: HTMLInputElement;
 
-	onMount(() => {
-		recentTowns = getRecentTowns();
+	let normalizedQuery = $derived(normalize(query.trim()));
+	let hasQuery = $derived(normalizedQuery.length >= 2);
+	let nearbyTowns = $derived(
+		town.nearbyTowns
+			.toSorted((a, b) => a.distance - b.distance)
+			.map(({ id }) => towns.find((other) => other.id === id))
+			.filter((other) => other !== undefined)
+	);
+	let results = $derived.by((): RecentTown[] => {
+		if (hasQuery) {
+			return towns
+				.map((result) => ({ result, rank: getRank(result.name) }))
+				.filter(({ rank }) => rank !== null)
+				.sort((a, b) => a.rank! - b.rank! || a.result.name.localeCompare(b.result.name, 'it'))
+				.map(({ result }) => result);
+		}
+		return recentTowns.length > 0 ? recentTowns : nearbyTowns;
 	});
 
-	function selectTown(townSlug: string) {
-		const town = towns.find(t => t.slug === townSlug);
-		if (town) {
-			addRecentTown(town);
-			recentTowns = getRecentTowns();
-		}
-		searchQuery = '';
-		isSearchFocused = false;
-		goto(`/${townSlug}`);
+	function normalize(text: string): string {
+		return text
+			.toLowerCase()
+			.normalize('NFD')
+			.replace(/\p{Diacritic}/gu, '');
 	}
 
-	function handleSearchBlur() {
-		// Delay to allow click events on results
-		setTimeout(() => {
-			isSearchFocused = false;
-		}, 200);
+	// Rank names that start with the query first, then names with a word that starts with it
+	function getRank(name: string): number | null {
+		const normalizedName = normalize(name);
+		if (normalizedName.startsWith(normalizedQuery)) return 0;
+		if (normalizedName.includes(` ${normalizedQuery}`)) return 1;
+		return normalizedName.includes(normalizedQuery) ? 2 : null;
+	}
+
+	function splitMatch(name: string): [string, string, string] {
+		if (!hasQuery) return [name, '', ''];
+		const start = normalize(name).indexOf(normalizedQuery);
+		const end = start + normalizedQuery.length;
+		return [name.slice(0, start), name.slice(start, end), name.slice(end)];
+	}
+
+	function loadRecentTowns() {
+		recentTowns = getRecentTowns().filter((recent) => recent.slug !== town.slug);
+	}
+
+	function open() {
+		if (isOpen) return;
+		loadRecentTowns();
+		activeIndex = 0;
+		isOpen = true;
+	}
+
+	function openDialog() {
+		loadRecentTowns();
+		query = '';
+		dialogElement.showModal();
+	}
+
+	function close() {
+		isOpen = false;
+		query = '';
+		dialogElement.close();
+	}
+
+	function clearQuery(input: HTMLInputElement | null | undefined) {
+		query = '';
+		activeIndex = 0;
+		input?.focus();
+	}
+
+	function selectTown(slug: string) {
+		const selected = towns.find((other) => other.slug === slug);
+		if (selected) addRecentTown(selected);
+
+		close();
+		inputElement.blur();
+		goto(resolve('/[[town]]', { town: slug }));
+	}
+
+	function handleInput() {
+		activeIndex = 0;
+		isOpen = true;
+	}
+
+	function handleKeydown(event: KeyboardEvent) {
+		if (event.key === 'Escape') {
+			close();
+		} else if (event.key === 'Enter') {
+			const result = results[activeIndex];
+			if (isOpen && result) selectTown(result.slug);
+		} else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+			event.preventDefault();
+			if (!isOpen) return open();
+
+			const step = event.key === 'ArrowDown' ? 1 : -1;
+			activeIndex = Math.max(0, Math.min(results.length - 1, activeIndex + step));
+			document.getElementById(`town-${activeIndex}`)?.scrollIntoView({ block: 'nearest' });
+		}
 	}
 </script>
 
-<div class="max-w-xs mx-auto mt-10 md:mt-0 relative">
-	<div class="relative">
-		<input
-			type="text"
-			placeholder="Cerca una località..."
-			bind:value={searchQuery}
-			onfocus={() => (isSearchFocused = true)}
-			onblur={handleSearchBlur}
-			class="w-full px-3 py-2 pr-10 rounded-xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none bg-white"
-		/>
-		<svg
-			xmlns="http://www.w3.org/2000/svg"
-			class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"
-			fill="none"
-			viewBox="0 0 24 24"
-			stroke="currentColor"
+{#snippet searchIcon(className: string)}
+	<svg
+		aria-hidden="true"
+		viewBox="0 0 18 18"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="2"
+		stroke-linecap="round"
+		class={['shrink-0', className]}
+	>
+		<circle cx="7.5" cy="7.5" r="5.5" />
+		<path d="m12 12 4 4" />
+	</svg>
+{/snippet}
+
+{#snippet clearButton()}
+	{#if query !== ''}
+		<button
+			type="button"
+			aria-label="Cancella il testo"
+			onclick={(event) =>
+				clearQuery(event.currentTarget.closest('label, div')?.querySelector('input'))}
+			class="-mr-2 flex size-8 shrink-0 cursor-pointer items-center justify-center text-muted"
 		>
-			<path
-				stroke-linecap="round"
-				stroke-linejoin="round"
+			<svg
+				aria-hidden="true"
+				viewBox="0 0 14 14"
+				fill="none"
+				stroke="currentColor"
 				stroke-width="2"
-				d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-			/>
-		</svg>
+				stroke-linecap="round"
+				class="size-3.5"
+			>
+				<path d="m2 2 10 10M12 2 2 12" />
+			</svg>
+		</button>
+	{/if}
+{/snippet}
+
+{#snippet resultContent(result: RecentTown)}
+	{@const [before, match, after] = splitMatch(result.name)}
+	<span>{before}<strong class="font-bold">{match}</strong>{after}</span>
+	<span class="shrink-0 text-muted tabular-nums">{result.elevation} m</span>
+{/snippet}
+
+{#snippet listLabel()}
+	{#if !hasQuery}
+		<p class="px-3 pt-2 pb-1.5 text-sm text-muted">
+			{recentTowns.length > 0 ? 'Recenti' : 'Località vicine'}
+		</p>
+	{/if}
+{/snippet}
+
+{#snippet noResults()}
+	{#if results.length === 0}
+		<div class="p-3" role="status">
+			<p class="font-semibold">Nessuna località trovata</p>
+			<p class="text-[15px] text-muted">Prova con un'altra località del Trentino.</p>
+		</div>
+	{/if}
+{/snippet}
+
+<!-- Desktop: input with a panel -->
+<div class="relative hidden w-[340px] shrink-0 md:block">
+	<div
+		class={[
+			'flex h-[46px] items-center gap-2.5 rounded-[10px] bg-white px-3.5 focus-within:ring-2 focus-within:ring-rain',
+			{ 'ring-2 ring-rain': isOpen }
+		]}
+	>
+		{@render searchIcon('size-[18px] text-muted')}
+		<input
+			bind:this={inputElement}
+			bind:value={query}
+			type="text"
+			role="combobox"
+			aria-label="Cerca una località"
+			aria-expanded={isOpen}
+			aria-controls="town-results"
+			aria-activedescendant={isOpen && results.length > 0 ? `town-${activeIndex}` : undefined}
+			autocomplete="off"
+			placeholder="Cerca una località"
+			class="w-full min-w-0 outline-none placeholder:text-muted"
+			onfocus={open}
+			onclick={open}
+			onblur={() => (isOpen = false)}
+			oninput={handleInput}
+			onkeydown={handleKeydown}
+		/>
+		{@render clearButton()}
 	</div>
 
-	{#if isSearchFocused && searchResults.length > 0}
+	{#if isOpen}
+		<!-- Keep the focus in the input when the user clicks the panel -->
 		<div
-			class="absolute z-10 w-full mt-2 bg-white border-2 border-slate-200 rounded-xl shadow-lg max-h-80 overflow-y-auto"
+			role="presentation"
+			onmousedown={(event) => event.preventDefault()}
+			class="absolute inset-x-0 top-full z-10 mt-2 max-h-[372px] overflow-y-auto rounded-xl bg-white p-1.5 shadow-[0_14px_36px_rgb(18_48_61/0.22)]"
 		>
-			{#each searchResults as result (result.slug)}
-				<button
-					type="button"
-					onclick={() => selectTown(result.slug)}
-					class="w-full cursor-pointer text-left px-4 py-3 hover:bg-slate-50 flex justify-between items-center border-b last:border-b-0 border-slate-100"
-				>
-					<span class="font-medium">{result.name}</span>
-					<span class="text-slate-500 text-sm">{result.elevation} m</span>
-				</button>
-			{/each}
-		</div>
-	{/if}
-
-	{#if isSearchFocused && searchQuery.trim().length >= 2 && searchResults.length === 0}
-		<div
-			class="absolute z-10 w-full mt-2 bg-white border-2 border-slate-200 rounded-xl shadow-lg px-4 py-3 text-slate-500 text-center"
-		>
-			Nessuna località trovata
-		</div>
-	{/if}
-
-	{#if recentTowns.length > 0}
-		<div class="mt-3 flex flex-wrap justify-center gap-2">
-			{#each recentTowns as recent (recent.slug)}
-				<button
-					type="button"
-					onclick={() => selectTown(recent.slug)}
-					class="px-2 py-1 text-sm bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors flex items-center gap-2 cursor-pointer"
-				>
-					<span class="font-medium">{recent.name}</span>
-					<span class="text-slate-500 text-xs">{recent.elevation} m</span>
-				</button>
-			{/each}
+			{@render listLabel()}
+			<div id="town-results" role="listbox" aria-label="Località">
+				{#each results as result, index (result.slug)}
+					<button
+						type="button"
+						id="town-{index}"
+						role="option"
+						tabindex="-1"
+						aria-selected={index === activeIndex}
+						onclick={() => selectTown(result.slug)}
+						onpointermove={() => (activeIndex = index)}
+						class={[
+							'flex min-h-11 w-full cursor-pointer items-center justify-between gap-4 rounded-[7px] px-3 py-1 text-left',
+							{ 'bg-mist': index === activeIndex }
+						]}
+					>
+						{@render resultContent(result)}
+					</button>
+				{/each}
+			</div>
+			{@render noResults()}
 		</div>
 	{/if}
 </div>
+
+<!-- Phone: button that opens a full screen -->
+<button
+	type="button"
+	aria-label="Cerca una località"
+	onclick={openDialog}
+	class="flex size-[46px] shrink-0 cursor-pointer items-center justify-center rounded-[10px] bg-white md:hidden"
+>
+	{@render searchIcon('size-5')}
+</button>
+
+<dialog
+	bind:this={dialogElement}
+	aria-label="Cerca una località"
+	class="m-0 h-dvh max-h-none w-full max-w-none flex-col gap-3 bg-white px-3 py-5 font-instrument text-ink open:flex md:hidden"
+>
+	<div class="flex items-center gap-1">
+		<div
+			class="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-[10px] bg-mist px-3 focus-within:ring-2 focus-within:ring-rain"
+		>
+			{@render searchIcon('size-[18px] text-muted')}
+			<input
+				bind:value={query}
+				type="text"
+				aria-label="Cerca una località"
+				autocomplete="off"
+				placeholder="Cerca una località"
+				class="w-full min-w-0 outline-none placeholder:text-muted"
+				onkeydown={(event) => {
+					if (event.key === 'Enter' && results[0]) selectTown(results[0].slug);
+				}}
+			/>
+			{@render clearButton()}
+		</div>
+		<button type="button" onclick={close} class="h-12 cursor-pointer pr-2 pl-3 font-semibold">
+			Chiudi
+		</button>
+	</div>
+	<div class="min-h-0 flex-1 overflow-y-auto overscroll-contain text-[17px]">
+		{@render listLabel()}
+		{#each results as result (result.slug)}
+			<button
+				type="button"
+				onclick={() => selectTown(result.slug)}
+				class="flex min-h-13 w-full cursor-pointer items-center justify-between gap-4 rounded-[7px] px-3 py-1 text-left active:bg-mist"
+			>
+				{@render resultContent(result)}
+			</button>
+		{/each}
+		{@render noResults()}
+	</div>
+</dialog>

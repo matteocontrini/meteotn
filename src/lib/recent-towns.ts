@@ -1,7 +1,7 @@
 import type { Town } from './api';
 
 const STORAGE_KEY = 'meteotn-recent-towns';
-const MAX_RECENT_TOWNS = 4;
+const MAX_RECENT_TOWNS = 6;
 
 export type RecentTown = {
 	slug: string;

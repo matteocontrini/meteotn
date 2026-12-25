@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '@fontsource-variable/instrument-sans';
 	import '@fontsource-variable/inter';
 	import './app.css';
 	import favicon from '$lib/assets/favicon.svg';

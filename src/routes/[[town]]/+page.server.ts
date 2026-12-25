@@ -9,12 +9,14 @@ import {
 } from '$lib/api';
 import { createTownSlug } from '$lib/slug';
 import * as logger from '$lib/server/logger';
-import { error } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 
 let iconsCache: IconMappings | null = null;
 let townsCache: Town[] | null = null;
 
-export const load = async ({ params }) => {
+const DESIGN_COOKIE = 'design';
+
+export const load = async ({ params, cookies }) => {
 	let { town: slug } = params;
 	if (!slug) {
 		slug = 'trento';
@@ -62,7 +64,8 @@ export const load = async ({ params }) => {
 			dailyForecast: {
 				skyCondition: dailyForecast.skyCondition,
 				temperatureMinimum: dailyForecast.temperatureMinimum,
-				temperatureMaximum: dailyForecast.temperatureMaximum
+				temperatureMaximum: dailyForecast.temperatureMaximum,
+				rainFall: dailyForecast.rainFall
 			},
 			hourlyForecasts,
 			bulletin
@@ -75,6 +78,21 @@ export const load = async ({ params }) => {
 		town,
 		towns,
 		icons,
-		days
+		days,
+		isClassicDesign: cookies.get(DESIGN_COOKIE) === 'classic'
 	};
+};
+
+export const actions = {
+	design: async ({ request, cookies, url }) => {
+		const data = await request.formData();
+
+		if (data.get('design') === 'classic') {
+			cookies.set(DESIGN_COOKIE, 'classic', { path: '/', maxAge: 60 * 60 * 24 * 365 });
+		} else {
+			cookies.delete(DESIGN_COOKIE, { path: '/' });
+		}
+
+		redirect(303, url.pathname);
+	}
 };

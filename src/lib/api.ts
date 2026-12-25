@@ -49,9 +49,10 @@ type ApiIconEntry = {
 	id: string;
 	icon_day: string;
 	icon_night: string;
+	name_ita: string;
 };
 
-export type IconMappings = Record<string, { day: string; night: string }>;
+export type IconMappings = Record<string, { day: string; night: string; name: string }>;
 
 export async function fetchIcons() {
 	const url = 'https://manager.meteo.report/api/sky_conditions/';
@@ -61,7 +62,8 @@ export async function fetchIcons() {
 	return data.reduce((acc: IconMappings, curr: ApiIconEntry) => {
 		acc[curr.id] = {
 			day: curr.icon_day,
-			night: curr.icon_night
+			night: curr.icon_night,
+			name: curr.name_ita
 		};
 		return acc;
 	}, {} as IconMappings) as IconMappings;
@@ -101,6 +103,7 @@ export type DayForecast = {
 	skyCondition: string;
 	temperatureMinimum: number;
 	temperatureMaximum: number;
+	rainFall: number;
 };
 
 export type HourlyForecast = {
@@ -124,6 +127,7 @@ export type DayData = {
 		skyCondition: string;
 		temperatureMinimum: number;
 		temperatureMaximum: number;
+		rainFall: number;
 	};
 	hourlyForecasts: HourlyForecast[];
 	bulletin?: Bulletin;
@@ -144,7 +148,8 @@ export async function fetchForecasts(venueId: string) {
 					: new Date(start.getTime() + index * 24 * 60 * 60 * 1000),
 				skyCondition: data['1440'][key].sky_condition.toLowerCase(),
 				temperatureMinimum: data['1440'][key].temperature_minimum,
-				temperatureMaximum: data['1440'][key].temperature_maximum
+				temperatureMaximum: data['1440'][key].temperature_maximum,
+				rainFall: data['1440'][key].rain_fall
 			}) as DayForecast
 	);
 	const hourly = Object.keys(data['180'] as Record<string, ApiHourlyForecastEntry>).map(

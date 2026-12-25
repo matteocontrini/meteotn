@@ -2,6 +2,15 @@
 
 @theme {
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-instrument: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #12303d;
+  --color-muted: #48616c;
+  --color-mist: #e6eef1;
+  --color-hairline: #d3dfe4;
+  --color-rain: #1b66a8;
+  --color-rain-dark: #0c3f6e;
+  --color-temperature: #d3520f;
 }
 
 @custom-variant dark (&:where(.dark, .dark *));

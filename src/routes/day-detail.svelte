@@ -1,0 +1,314 @@
+<script lang="ts">
+	import type { DayData, HourlyForecast, IconMappings } from '$lib/api';
+	import {
+		formatDate,
+		formatHour,
+		formatNumber,
+		formatTemperature,
+		getChartAxes,
+		getGustLevel,
+		getHourIconUrl,
+		getRainDrops,
+		isCurrentTimeSlot,
+		isToday
+	} from '$lib/forecast';
+	import { curveMonotoneX, line } from 'd3-shape';
+	import DropIcon from './drop-icon.svelte';
+
+	interface Props {
+		days: DayData[];
+		icons: IconMappings;
+		selectedDayIndex: number;
+	}
+
+	type Cell = {
+		text: string | number;
+		background?: string;
+		color?: string;
+		arrowRotation?: number;
+	};
+
+	let { days, icons, selectedDayIndex }: Props = $props();
+
+	const CALM_GUST_BACKGROUND = '#f1ecf9';
+	const EMPTY = '–';
+
+	let day = $derived(days[selectedDayIndex]);
+	let hours = $derived(day.hourlyForecasts);
+	let maxRain = $derived(getChartAxes(days).maxRain);
+	// Use the temperatures of the whole week, so that days can be compared
+	let temperatures = $derived(
+		days.flatMap(({ hourlyForecasts }) => hourlyForecasts.map((hour) => hour.temperature))
+	);
+	let minTemperature = $derived(Math.min(...temperatures) - 1.5);
+	let maxTemperature = $derived(Math.max(...temperatures) + 1.5);
+	let title = $derived(
+		isToday(day.date)
+			? `Oggi, ${formatDate(day.date, { day: 'numeric', month: 'long' })}`
+			: capitalize(formatDate(day.date, { weekday: 'long', day: 'numeric', month: 'long' }))
+	);
+	let temperatureLine = $derived(
+		line<HourlyForecast>()
+			.x((_, index) => slotCenter(index))
+			.y((hour) => temperatureY(hour.temperature))
+			.curve(curveMonotoneX)(hours) ?? ''
+	);
+
+	const rows: { label: string; getCell: (hour: HourlyForecast) => Cell }[] = [
+		{
+			label: 'Probabilità',
+			getCell: ({ rainProbability }) =>
+				rainProbability > 0
+					? {
+							text: `${rainProbability}%`,
+							background: `rgb(27 102 168 / ${0.08 + rainProbability * 0.0052})`
+						}
+					: { text: EMPTY }
+		},
+		{
+			label: 'Sole (ore)',
+			getCell: ({ sunshineDuration }) =>
+				sunshineDuration > 0
+					? {
+							text: formatNumber(sunshineDuration),
+							background: `rgb(247 193 38 / ${0.16 + 0.74 * Math.min(1, sunshineDuration / 3)})`
+						}
+					: { text: EMPTY }
+		},
+		{
+			label: 'Vento (km/h)',
+			getCell: ({ windSpeed, windDirection }) => ({
+				text: Math.round(windSpeed),
+				arrowRotation: windSpeed > 0 ? windDirection + 180 : undefined
+			})
+		},
+		{
+			label: 'Raffiche (km/h)',
+			getCell: ({ windGust }) => ({
+				text: Math.round(windGust),
+				...(getGustLevel(windGust) ?? { background: CALM_GUST_BACKGROUND })
+			})
+		},
+		{
+			label: 'Zero termico (m)',
+			getCell: ({ freezingLevel }) => ({ text: Math.round(freezingLevel) })
+		},
+		{
+			label: 'Quota neve (m)',
+			getCell: ({ rainFall, snowLevel }) => ({
+				text: rainFall > 0 ? Math.round(snowLevel) : EMPTY
+			})
+		}
+	];
+
+	function capitalize(text: string): string {
+		return text.charAt(0).toUpperCase() + text.slice(1);
+	}
+
+	function slotCenter(index: number): number {
+		return ((index + 0.5) / hours.length) * 100;
+	}
+
+	function temperatureY(temperature: number): number {
+		return ((maxTemperature - temperature) / (maxTemperature - minTemperature)) * 100;
+	}
+</script>
+
+{#snippet hourLabel(hour: HourlyForecast)}
+	<span class={['rounded-md font-semibold', { 'bg-ink text-white': isCurrentTimeSlot(hour.time) }]}>
+		{formatHour(hour.time)}
+	</span>
+{/snippet}
+
+{#snippet hourIcon(hour: HourlyForecast, className: string)}
+	<img src={getHourIconUrl(icons, hour)} alt={icons[hour.skyCondition].name} class={className} />
+{/snippet}
+
+{#snippet cellContent(cell: Cell)}
+	<div
+		class="mx-px flex h-[26px] items-center justify-center gap-[3px] rounded-[5px] md:mx-0.5 md:h-7"
+		style:background-color={cell.background}
+		style:color={cell.color}
+	>
+		{#if cell.arrowRotation !== undefined}
+			<svg
+				aria-hidden="true"
+				viewBox="0 0 11 11"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="1.6"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				class="w-[11px] shrink-0"
+				style:transform={`rotate(${cell.arrowRotation}deg)`}
+			>
+				<path d="M5.5 10V1M2 4.5 5.5 1 9 4.5" />
+			</svg>
+		{/if}
+		{cell.text}
+	</div>
+{/snippet}
+
+<section class="rounded-[14px] bg-white px-1.5 pt-[18px] pb-3.5 md:px-6 md:pt-6 md:pb-5">
+	<div class="px-2 md:flex md:items-baseline md:gap-3.5 md:px-0">
+		<h2 class="text-[21px] leading-tight font-semibold tracking-tight md:text-[26px]">{title}</h2>
+		<p class="text-muted md:text-lg">{icons[day.dailyForecast.skyCondition].name}</p>
+	</div>
+
+	<!-- Phone: small chart, then one block per row -->
+	<div class="mt-4 tabular-nums md:hidden">
+		<div class="flex">
+			{#each hours as hour (hour.time)}
+				<div class="flex min-w-0 flex-1 justify-center">
+					{@render hourIcon(hour, 'size-[34px]')}
+				</div>
+			{/each}
+		</div>
+
+		<div class="relative mt-9 h-[132px]">
+			<div
+				class="absolute inset-x-0 h-px bg-[#c6d4da]"
+				style:top={`${temperatureY(0)}%`}
+				class:hidden={minTemperature > 0 || maxTemperature < 0}
+			></div>
+			<svg
+				aria-hidden="true"
+				viewBox="0 0 100 100"
+				preserveAspectRatio="none"
+				class="absolute inset-0 size-full overflow-visible"
+			>
+				<path
+					d={temperatureLine}
+					fill="none"
+					stroke-width="3"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					vector-effect="non-scaling-stroke"
+					class="stroke-temperature"
+				/>
+			</svg>
+			{#each hours as hour, index (hour.time)}
+				<div
+					class="absolute"
+					style:left={`${slotCenter(index)}%`}
+					style:top={`${temperatureY(hour.temperature)}%`}
+				>
+					<span
+						class="absolute bottom-2 -translate-x-1/2 text-lg leading-tight font-semibold proportional-nums"
+					>
+						{formatTemperature(hour.temperature)}
+					</span>
+					<span class="absolute size-2 -translate-1/2 rounded-full bg-temperature ring-2 ring-white"
+					></span>
+				</div>
+			{/each}
+		</div>
+
+		<p class="px-2 pt-1.5 text-sm text-muted">Pioggia (mm)</p>
+		<div class="flex h-[54px] items-end border-b border-[#8fa7b2]">
+			{#each hours as hour (hour.time)}
+				<div class="flex min-w-0 flex-1 flex-col items-center gap-0.5">
+					{#if hour.rainFall > 0}
+						<span class="text-sm leading-tight font-semibold">{formatNumber(hour.rainFall)}</span>
+						<span
+							class="w-[22px] rounded-t bg-rain"
+							style:height={`${(hour.rainFall / maxRain) * 34}px`}
+						></span>
+					{/if}
+				</div>
+			{/each}
+		</div>
+		<div class="flex pt-1.5 pb-1 text-center text-[13px] min-[380px]:text-sm">
+			{#each hours as hour (hour.time)}
+				<div class="grid min-w-0 flex-1">{@render hourLabel(hour)}</div>
+			{/each}
+		</div>
+
+		{#each rows as row (row.label)}
+			<div class="border-t border-hairline py-1.5 first-of-type:border-t-0">
+				<p class="px-2 text-sm leading-tight text-muted">{row.label}</p>
+				<div class="flex text-[15px]">
+					{#each hours as hour (hour.time)}
+						<div class="min-w-0 flex-1">{@render cellContent(row.getCell(hour))}</div>
+					{/each}
+				</div>
+			</div>
+		{/each}
+	</div>
+
+	<div class="md:mt-6 md:flex md:flex-wrap md:items-start md:gap-x-9 md:gap-y-6">
+		<table class="hidden flex-[1_1_640px] table-fixed tabular-nums md:table">
+			<thead>
+				<tr>
+					<th scope="col" class="w-[18%] text-left font-normal text-muted">Ora</th>
+					{#each hours as hour (hour.time)}
+						<th scope="col" class="border-l border-hairline p-0">
+							<div class="flex flex-col items-center gap-0.5">
+								<span class="[&>span]:px-1.5">{@render hourLabel(hour)}</span>
+								{@render hourIcon(hour, 'size-[42px]')}
+							</div>
+						</th>
+					{/each}
+				</tr>
+			</thead>
+			<tbody class="[&_td]:border-l [&_td]:border-hairline [&_td]:p-0 [&_td]:text-center">
+				<tr class="h-10">
+					<th scope="row" class="text-left font-normal text-muted">Temperatura</th>
+					{#each hours as hour (hour.time)}
+						<td class="text-[21px] font-semibold">{formatTemperature(hour.temperature)}</td>
+					{/each}
+				</tr>
+				<tr class="h-10">
+					<th scope="row" class="text-left font-normal text-muted">Pioggia (mm)</th>
+					{#each hours as hour (hour.time)}
+						<td>
+							{#if hour.rainFall > 0}
+								{@const drops = getRainDrops(hour.rainFall)}
+								<div class="flex justify-center gap-px">
+									{#each { length: 4 }, index}
+										<DropIcon class={['w-3', index < drops ? 'text-rain' : 'text-[#d3dee8]']} />
+									{/each}
+								</div>
+								<div class="mt-px text-sm leading-[15px]">{formatNumber(hour.rainFall)}</div>
+							{:else}
+								{EMPTY}
+							{/if}
+						</td>
+					{/each}
+				</tr>
+				{#each rows as row (row.label)}
+					<tr class="h-10">
+						<th scope="row" class="text-left font-normal text-muted">{row.label}</th>
+						{#each hours as hour (hour.time)}
+							<td>{@render cellContent(row.getCell(hour))}</td>
+						{/each}
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+
+		<div class="hidden max-w-[60ch] flex-[1_1_280px] md:block">
+			{#if day.bulletin}
+				{@render bulletin('text-[17px]')}
+			{/if}
+		</div>
+	</div>
+</section>
+
+{#if day.bulletin}
+	<section class="px-2 pt-6 md:hidden">
+		{@render bulletin('text-[22px]')}
+	</section>
+{/if}
+
+{#snippet bulletin(headingClass: string)}
+	<h3 class={['leading-snug font-semibold', headingClass]}>Bollettino provinciale</h3>
+	<p class="mt-2.5 text-[17px] leading-normal text-pretty">{day.bulletin?.content}</p>
+	{#if day.bulletin}
+		<p class="mt-2.5 text-[15px] text-muted">
+			Aggiornato il
+			{formatDate(day.bulletin.lastUpdate, { day: 'numeric', month: 'long' })}
+			alle {formatHour(day.bulletin.lastUpdate)}
+		</p>
+	{/if}
+{/snippet}
