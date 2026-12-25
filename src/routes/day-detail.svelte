@@ -32,10 +32,13 @@
 
 	const CALM_GUST_BACKGROUND = '#f1ecf9';
 	const EMPTY = '–';
+	const MAX_RAIN_BAR_HEIGHT = 60;
 
 	let day = $derived(days[selectedDayIndex]);
 	let hours = $derived(day.hourlyForecasts);
+	let currentIndex = $derived(hours.findIndex((hour) => isCurrentTimeSlot(hour.time)));
 	let maxRain = $derived(getChartAxes(days).maxRain);
+	let highestRainBar = $derived(Math.max(...hours.map((hour) => rainBarHeight(hour.rainFall))));
 	// Use the temperatures of the whole week, so that days can be compared
 	let temperatures = $derived(
 		days.flatMap(({ hourlyForecasts }) => hourlyForecasts.map((hour) => hour.temperature))
@@ -54,9 +57,14 @@
 			.curve(curveMonotoneX)(hours) ?? ''
 	);
 
-	const rows: { label: string; getCell: (hour: HourlyForecast) => Cell }[] = [
+	const rows: {
+		label: string;
+		phoneLabel?: string;
+		getCell: (hour: HourlyForecast) => Cell;
+	}[] = [
 		{
 			label: 'Probabilità',
+			phoneLabel: 'Probabilità di pioggia',
 			getCell: ({ rainProbability }) =>
 				rainProbability > 0
 					? {
@@ -109,6 +117,17 @@
 		return ((index + 0.5) / hours.length) * 100;
 	}
 
+	/** Divider on the left of a phone column, except at the edges of the current hour */
+	function getDividerClass(index: number): string | undefined {
+		const isCurrentEdge =
+			currentIndex >= 0 && (index === currentIndex || index === currentIndex + 1);
+		return index > 0 && !isCurrentEdge ? 'border-l border-ink/14' : undefined;
+	}
+
+	function rainBarHeight(millimeters: number): number {
+		return millimeters > 0 ? Math.max(3, (millimeters / maxRain) * MAX_RAIN_BAR_HEIGHT) : 0;
+	}
+
 	function temperatureY(temperature: number): number {
 		return ((maxTemperature - temperature) / (maxTemperature - minTemperature)) * 100;
 	}
@@ -124,114 +143,138 @@
 	<img src={getHourIconUrl(icons, hour)} alt={icons[hour.skyCondition].name} class={className} />
 {/snippet}
 
-{#snippet cellContent(cell: Cell)}
-	<div
-		class="mx-px flex h-[26px] items-center justify-center gap-[3px] rounded-[5px] md:mx-0.5 md:h-7"
-		style:background-color={cell.background}
-		style:color={cell.color}
-	>
-		{#if cell.arrowRotation !== undefined}
-			<svg
-				aria-hidden="true"
-				viewBox="0 0 11 11"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="1.6"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-				class="w-[11px] shrink-0"
-				style:transform={`rotate(${cell.arrowRotation}deg)`}
-			>
-				<path d="M5.5 10V1M2 4.5 5.5 1 9 4.5" />
-			</svg>
-		{/if}
-		{cell.text}
-	</div>
+{#snippet cellText(cell: Cell)}
+	{#if cell.arrowRotation !== undefined}
+		<svg
+			aria-hidden="true"
+			viewBox="0 0 11 11"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="1.6"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			class="w-[11px] shrink-0"
+			style:transform={`rotate(${cell.arrowRotation}deg)`}
+		>
+			<path d="M5.5 10V1M2 4.5 5.5 1 9 4.5" />
+		</svg>
+	{/if}
+	{cell.text}
 {/snippet}
 
-<section class="rounded-[14px] bg-white px-1.5 pt-[18px] pb-3.5 md:px-6 md:pt-6 md:pb-5">
-	<div class="px-2 md:flex md:items-baseline md:gap-3.5 md:px-0">
+{#snippet phoneRowLabel(label: string)}
+	<p class="border-t border-[#c3d2da] px-3.5 pt-[5px] pb-0.5 text-sm leading-tight text-muted">
+		{label}
+	</p>
+{/snippet}
+
+<section class="rounded-[14px] bg-white pt-[18px] pb-2.5 md:px-6 md:pt-6 md:pb-5">
+	<div class="px-3.5 md:flex md:items-baseline md:gap-3.5 md:px-0">
 		<h2 class="text-[21px] leading-tight font-semibold tracking-tight md:text-[26px]">{title}</h2>
 		<p class="text-muted md:text-lg">{icons[day.dailyForecast.skyCondition].name}</p>
 	</div>
 
-	<!-- Phone: small chart, then one block per row -->
-	<div class="mt-4 tabular-nums md:hidden">
-		<div class="flex">
-			{#each hours as hour (hour.time)}
-				<div class="flex min-w-0 flex-1 justify-center">
-					{@render hourIcon(hour, 'size-[34px]')}
-				</div>
-			{/each}
-		</div>
-
-		<div class="relative mt-9 h-[132px]">
+	<!-- Phone: hours on top, then one block per row -->
+	<div class="relative isolate mt-3.5 tabular-nums md:hidden">
+		{#if currentIndex >= 0}
 			<div
-				class="absolute inset-x-0 h-px bg-[#c6d4da]"
-				style:top={`${temperatureY(0)}%`}
-				class:hidden={minTemperature > 0 || maxTemperature < 0}
+				class="absolute inset-y-0 -z-10 rounded-lg bg-[#f1f4f6]"
+				style:left={`${(currentIndex / hours.length) * 100}%`}
+				style:width={`${100 / hours.length}%`}
 			></div>
-			<svg
-				aria-hidden="true"
-				viewBox="0 0 100 100"
-				preserveAspectRatio="none"
-				class="absolute inset-0 size-full overflow-visible"
-			>
-				<path
-					d={temperatureLine}
-					fill="none"
-					stroke-width="3"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					vector-effect="non-scaling-stroke"
-					class="stroke-temperature"
-				/>
-			</svg>
+		{/if}
+
+		<div class="flex">
 			{#each hours as hour, index (hour.time)}
 				<div
-					class="absolute"
-					style:left={`${slotCenter(index)}%`}
-					style:top={`${temperatureY(hour.temperature)}%`}
+					class="flex min-w-0 flex-1 flex-col items-center justify-end pt-1 pb-1.5 text-[13px] leading-tight font-semibold min-[380px]:text-sm"
 				>
-					<span
-						class="absolute bottom-2 -translate-x-1/2 text-lg leading-tight font-semibold proportional-nums"
-					>
-						{formatTemperature(hour.temperature)}
-					</span>
-					<span class="absolute size-2 -translate-1/2 rounded-full bg-temperature ring-2 ring-white"
-					></span>
+					{#if index === currentIndex}
+						<span class="text-[13px]">ora</span>
+					{/if}
+					<span>{formatHour(hour.time)}</span>
+					{@render hourIcon(hour, 'mt-0.5 size-9')}
 				</div>
 			{/each}
 		</div>
 
-		<p class="px-2 pt-1.5 text-sm text-muted">Pioggia (mm)</p>
-		<div class="flex h-[54px] items-end border-b border-[#8fa7b2]">
-			{#each hours as hour (hour.time)}
-				<div class="flex min-w-0 flex-1 flex-col items-center gap-0.5">
+		{@render phoneRowLabel('Temperatura (°C)')}
+		<div class="relative flex h-[136px]">
+			{#each hours as hour, index (hour.time)}
+				<div class={['flex-1', getDividerClass(index)]}></div>
+			{/each}
+			<!-- Leave space above for the label of the highest temperature -->
+			<div class="absolute inset-x-0 top-6 bottom-0">
+				<svg
+					aria-hidden="true"
+					viewBox="0 0 100 100"
+					preserveAspectRatio="none"
+					class="absolute inset-0 size-full overflow-visible"
+				>
+					<path
+						d={temperatureLine}
+						fill="none"
+						stroke-width="3"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						vector-effect="non-scaling-stroke"
+						class="stroke-temperature"
+					/>
+				</svg>
+				{#each hours as hour, index (hour.time)}
+					<div
+						class="absolute"
+						style:left={`${slotCenter(index)}%`}
+						style:top={`${temperatureY(hour.temperature)}%`}
+					>
+						<span
+							class="absolute bottom-2 -translate-x-1/2 text-lg leading-tight font-semibold proportional-nums"
+						>
+							{formatTemperature(hour.temperature)}
+						</span>
+						<span
+							class="absolute size-2 -translate-1/2 rounded-full bg-temperature ring-2 ring-white"
+						></span>
+					</div>
+				{/each}
+			</div>
+		</div>
+
+		{@render phoneRowLabel('Pioggia (mm)')}
+		<div class="flex" style:height={`${Math.max(30, highestRainBar + 26)}px`}>
+			{#each hours as hour, index (hour.time)}
+				<div
+					class={['flex min-w-0 flex-1 flex-col items-center justify-end', getDividerClass(index)]}
+				>
 					{#if hour.rainFall > 0}
 						<span class="text-sm leading-tight font-semibold">{formatNumber(hour.rainFall)}</span>
-						<span
-							class="w-[22px] rounded-t bg-rain"
-							style:height={`${(hour.rainFall / maxRain) * 34}px`}
+						<span class="w-6 rounded-t bg-rain" style:height={`${rainBarHeight(hour.rainFall)}px`}
 						></span>
+					{:else}
+						<span class="text-[15px] leading-[30px]">{EMPTY}</span>
 					{/if}
 				</div>
 			{/each}
 		</div>
-		<div class="flex pt-1.5 pb-1 text-center text-[13px] min-[380px]:text-sm">
-			{#each hours as hour (hour.time)}
-				<div class="grid min-w-0 flex-1">{@render hourLabel(hour)}</div>
-			{/each}
-		</div>
 
 		{#each rows as row (row.label)}
-			<div class="border-t border-hairline py-1.5 first-of-type:border-t-0">
-				<p class="px-2 text-sm leading-tight text-muted">{row.label}</p>
-				<div class="flex text-[15px]">
-					{#each hours as hour (hour.time)}
-						<div class="min-w-0 flex-1">{@render cellContent(row.getCell(hour))}</div>
-					{/each}
-				</div>
+			{@render phoneRowLabel(row.phoneLabel ?? row.label)}
+			<div class="flex text-[15px]">
+				{#each hours as hour, index (hour.time)}
+					{@const cell = row.getCell(hour)}
+					<!-- Put white under the translucent color, so that the current hour doesn't change it -->
+					<div
+						class={[
+							'flex h-[30px] min-w-0 flex-1 items-center justify-center gap-0.5',
+							getDividerClass(index)
+						]}
+						style:background={cell.background &&
+							`linear-gradient(${cell.background}, ${cell.background}), white`}
+						style:color={cell.color}
+					>
+						{@render cellText(cell)}
+					</div>
+				{/each}
 			</div>
 		{/each}
 	</div>
@@ -280,7 +323,16 @@
 					<tr class="h-10">
 						<th scope="row" class="text-left font-normal text-muted">{row.label}</th>
 						{#each hours as hour (hour.time)}
-							<td>{@render cellContent(row.getCell(hour))}</td>
+							{@const cell = row.getCell(hour)}
+							<td>
+								<div
+									class="mx-0.5 flex h-7 items-center justify-center gap-[3px] rounded-[5px]"
+									style:background-color={cell.background}
+									style:color={cell.color}
+								>
+									{@render cellText(cell)}
+								</div>
+							</td>
 						{/each}
 					</tr>
 				{/each}
