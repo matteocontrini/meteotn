@@ -49,21 +49,10 @@
 			.y((slot) => temperatureY(slot.forecast.temperature))
 			.curve(curveMonotoneX)(slots) ?? ''
 	);
-	let gusts = $derived.by(() => {
-		const groups: { start: number; end: number; speed: number }[] = [];
-		for (const { forecast, position } of slots) {
-			if (!getGustLevel(forecast.windGust)) continue;
-
-			const last = groups.at(-1);
-			if (last?.end === position) {
-				last.end = position + SLOT_HOURS;
-				last.speed = Math.max(last.speed, forecast.windGust);
-			} else {
-				groups.push({ start: position, end: position + SLOT_HOURS, speed: forecast.windGust });
-			}
-		}
-		return groups;
-	});
+	let maxGusts = $derived(
+		days.map((day) => Math.max(...day.hourlyForecasts.map((forecast) => forecast.windGust)))
+	);
+	let hasGusts = $derived(maxGusts.some((speed) => getGustLevel(speed)));
 	let nowPosition = $derived.by(() => {
 		const todayIndex = days.findIndex((day) => isToday(day.date));
 		return todayIndex === -1 ? null : todayIndex * 24 + getLocalHour(new Date());
@@ -151,9 +140,7 @@
 	</button>
 </div>
 
-<div
-	class={['chart relative pr-[22px] pl-7 lg:pr-[60px] lg:pl-12', { 'has-gusts': gusts.length > 0 }]}
->
+<div class={['chart relative pr-[22px] pl-7 lg:pr-[60px] lg:pl-12', { 'has-gusts': hasGusts }]}>
 	<div
 		role="group"
 		aria-label="Previsioni per i prossimi giorni"
@@ -163,6 +150,7 @@
 		onpointerleave={() => (hoveredIndex = null)}
 	>
 		{#each days as day, index (day.date)}
+			{@const gustLevel = getGustLevel(maxGusts[index])}
 			<button
 				type="button"
 				aria-pressed={index === selectedDayIndex}
@@ -200,6 +188,28 @@
 							</span>
 						</span>
 					</span>
+					{#if gustLevel}
+						<span
+							class="mt-2 flex h-[21px] items-center gap-[3px] rounded-[5px] px-[5px] text-[13px] font-semibold lg:mt-0.5 lg:h-6 lg:gap-1.5 lg:rounded-md lg:px-2 lg:text-sm"
+							style:background-color={gustLevel.background}
+							style:color={gustLevel.color}
+						>
+							<svg
+								aria-hidden="true"
+								viewBox="0 0 18 14"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								class="w-3.5 shrink-0 lg:w-[18px]"
+							>
+								<path d="M1 5h9.5a2.2 2.2 0 1 0-2.2-2.7M1 9h13.5a2.3 2.3 0 1 1-2.3 2.9" />
+							</svg>
+							<span class="sr-only">Raffiche:</span>
+							{Math.round(maxGusts[index])}
+							<span class="hidden lg:inline">km/h</span>
+						</span>
+					{/if}
 				</span>
 				{#if day.dailyForecast.rainFall > 0}
 					<span class="flex items-center gap-1 leading-6 font-semibold lg:gap-1.5 lg:text-lg">
@@ -294,29 +304,6 @@
 						class="stroke-temperature stroke-3 lg:stroke-4"
 					/>
 				</svg>
-
-				{#each gusts as { start, end, speed } (start)}
-					{@const level = getGustLevel(speed)}
-					<span
-						class="gust absolute flex h-[21px] -translate-x-1/2 items-center justify-center gap-[3px] rounded-[5px] px-[5px] text-[13px] font-semibold whitespace-nowrap lg:h-6 lg:gap-1.5 lg:rounded-md lg:px-2 lg:text-sm"
-						style:left={left((start + end) / 2)}
-						style:min-width={left(end - start)}
-						style:background-color={level?.background}
-						style:color={level?.color}
-					>
-						<svg
-							viewBox="0 0 18 14"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							class="w-3.5 shrink-0 lg:w-[18px]"
-						>
-							<path d="M1 5h9.5a2.2 2.2 0 1 0-2.2-2.7M1 9h13.5a2.3 2.3 0 1 1-2.3 2.9" />
-						</svg>
-						{Math.round(speed)}<span class="hidden lg:inline">km/h</span>
-					</span>
-				{/each}
 
 				{#each days as day, dayIndex (day.date)}
 					{#each [6, 12, 18] as hour (hour)}
@@ -416,10 +403,6 @@
 		height: var(--plot-height);
 	}
 
-	.gust {
-		top: -46px;
-	}
-
 	.tooltip {
 		position: absolute;
 		padding: 0 7px;
@@ -447,10 +430,6 @@
 
 		.has-gusts {
 			--gust-space: 30px;
-		}
-
-		.gust {
-			top: -56px;
 		}
 	}
 </style>
