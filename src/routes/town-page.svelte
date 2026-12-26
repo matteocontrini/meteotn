@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { DayData, IconMappings, Town } from '$lib/api';
 	import DayDetail from './day-detail.svelte';
+	import RadarSection from './radar-section.svelte';
 	import TownSearch from './town-search.svelte';
 	import WeekChart from './week-chart.svelte';
 
@@ -33,10 +34,12 @@
 			<DayDetail {days} {icons} {selectedDayIndex} />
 		</div>
 
-		<section class="mt-8 flex flex-wrap items-start gap-5 px-2 md:px-0">
+		<RadarSection {town} />
+
+		<section class="mt-8 flex flex-wrap items-start gap-5 px-2 md:mt-10 md:px-0">
 			<div class="flex-[1_1_300px]">
 				<h2 class="text-[22px] leading-tight font-semibold tracking-tight md:text-[26px]">
-					Radar precipitazioni e previsione
+					Previsione precipitazioni
 				</h2>
 				<p class="mt-3 max-w-[46ch] text-[15px] text-muted">
 					I dati meteo sono forniti dalla provincia autonoma di Trento nell'ambito del
@@ -46,11 +49,6 @@
 					>.
 				</p>
 			</div>
-			<iframe
-				src="https://meteo.report/precipitation_widget/?mode=l"
-				title="Radar precipitazioni"
-				class="mx-auto h-[560px] w-[350px] max-w-full rounded-[14px]"
-			></iframe>
 			<iframe
 				src="https://meteo.report/model_widget/?mode=l"
 				title="Previsione precipitazioni"
