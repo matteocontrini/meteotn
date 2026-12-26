@@ -33,6 +33,7 @@
 <svelte:head>
 	<title>Meteo {town.name}</title>
 	<meta name="description" content="Previsioni meteo per {town.name} ({town.elevation} m) per i prossimi 5 giorni." />
+	<meta name="theme-color" content={data.isClassicDesign ? '#ffffff' : '#f2f8fe'} />
 </svelte:head>
 
 {#if data.isClassicDesign}
