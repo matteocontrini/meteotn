@@ -218,7 +218,8 @@ export type Town = {
 };
 
 export async function fetchTowns() {
-	const url = 'https://manager.meteo.report/api/venues/';
+	// Filter in the API, because the full list takes about 10 seconds
+	const url = `https://manager.meteo.report/api/venues/?id_region=${trentinoVenueId}&id_venue_type=2`;
 	const res = await fetch(url);
 	const data = await res.json();
 	return data
