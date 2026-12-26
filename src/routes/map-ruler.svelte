@@ -165,6 +165,7 @@
 		step(began);
 	}
 
+	/** Move to a later image, or to an earlier one when `steps` is negative */
 	function moveBy(steps: number) {
 		release();
 		ongrab();
@@ -175,6 +176,7 @@
 	}
 
 	function handleKeydown(event: KeyboardEvent) {
+		if (event.altKey || event.ctrlKey || event.metaKey) return;
 		const steps: Record<string, number> = {
 			ArrowLeft: -1,
 			ArrowRight: 1,
@@ -189,8 +191,7 @@
 		moveBy(step);
 	}
 
-	// Another script changes the time or the size of the ruler
-	export { release };
+	export { moveBy, release };
 </script>
 
 <div class="relative">

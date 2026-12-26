@@ -69,6 +69,7 @@
 	let dialog: HTMLDialogElement;
 	let mapElement: HTMLDivElement;
 	let expandButton = $state<HTMLButtonElement>();
+	let playButton = $state<HTMLButtonElement>();
 	let ruler = $state<ReturnType<typeof MapRuler>>();
 	let map = $state.raw<Map>();
 	/** Layers of the map with their original colors */
@@ -136,6 +137,7 @@
 		}
 		newMap.touchZoomRotate.disableRotation();
 		newMap.keyboard.disableRotation();
+		newMap.getCanvas().addEventListener('mousedown', keepFocus);
 		newMap.on('style.load', () => {
 			const { layers } = newMap.getStyle();
 			// Keep borders and place names above the images
@@ -272,10 +274,33 @@
 	}
 
 	function togglePlay() {
-		ruler?.release();
+		// Don't stop the ruler during a pause, because it can still be moving to the first image
+		if (!isPlaying) ruler?.release();
 		void requestHistory();
 		if (!isPlaying && time === latest) time = stops[0];
 		isPlaying = !isPlaying;
+	}
+
+	/** Play or pause with the space key, and change image with the arrow keys */
+	function handleKeydown(event: KeyboardEvent) {
+		const hasModifier = event.altKey || event.ctrlKey || event.metaKey;
+		if (event.defaultPrevented || hasModifier || images.length === 0) return;
+		const target = event.target as Element;
+
+		if (event.key === ' ' && !target.closest('button, a')) {
+			event.preventDefault();
+			if (!event.repeat) togglePlay();
+		}
+		// The arrow keys move the map when it has the focus
+		if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && !mapElement.contains(target)) {
+			event.preventDefault();
+			ruler?.moveBy(event.key === 'ArrowLeft' ? -1 : 1);
+		}
+	}
+
+	/** Keep the focus on the play button after a click, so that the keys control the images */
+	function keepFocus(event: MouseEvent) {
+		event.preventDefault();
 	}
 
 	// The same element is a part of the page or a modal dialog, so that the map isn't created twice
@@ -283,6 +308,7 @@
 		if (isExpanded) {
 			dialog.open = false;
 			dialog.showModal();
+			untrack(() => playButton)?.focus();
 			map?.resize();
 			return;
 		}
@@ -334,6 +360,7 @@
 		collapse();
 	}}
 	onclose={collapse}
+	onkeydown={handleKeydown}
 	class={[
 		'@container flex max-h-none max-w-none flex-col overflow-hidden p-0 text-ink',
 		isExpanded
@@ -368,6 +395,7 @@
 					type="button"
 					aria-label="Aumenta lo zoom"
 					disabled={!canZoomIn}
+					onmousedown={keepFocus}
 					onclick={() => zoomBy(1)}
 					class="size-11 cursor-pointer disabled:cursor-default disabled:opacity-35">+</button
 				>
@@ -375,6 +403,7 @@
 					type="button"
 					aria-label="Riduci lo zoom"
 					disabled={!canZoomOut}
+					onmousedown={keepFocus}
 					onclick={() => zoomBy(-1)}
 					class="size-11 cursor-pointer disabled:cursor-default disabled:opacity-35">−</button
 				>
@@ -443,6 +472,7 @@
 	>
 		{#if images.length > 0}
 			<button
+				bind:this={playButton}
 				type="button"
 				onclick={togglePlay}
 				aria-label={isPlaying ? 'Pausa' : 'Riproduci'}
