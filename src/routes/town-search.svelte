@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { beforeNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import type { Town } from '$lib/api';
-	import { addRecentTown, getRecentTowns, type RecentTown } from '$lib/recent-towns';
+	import { getRecentTowns, type RecentTown } from '$lib/recent-towns';
 
 	interface Props {
 		town: Town;
@@ -88,14 +88,14 @@
 		input?.focus();
 	}
 
-	function selectTown(slug: string) {
-		const selected = towns.find((other) => other.slug === slug);
-		if (selected) addRecentTown(selected);
-
-		close();
-		inputElement.blur();
+	function goToTown(slug: string) {
 		goto(resolve('/[[town]]', { town: slug }));
 	}
+
+	beforeNavigate(() => {
+		close();
+		inputElement.blur();
+	});
 
 	function handleInput() {
 		activeIndex = 0;
@@ -107,7 +107,7 @@
 			close();
 		} else if (event.key === 'Enter') {
 			const result = results[activeIndex];
-			if (isOpen && result) selectTown(result.slug);
+			if (isOpen && result) goToTown(result.slug);
 		} else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
 			event.preventDefault();
 			if (!isOpen) return open();
@@ -219,23 +219,23 @@
 			class="absolute inset-x-0 top-full z-10 mt-2 max-h-[372px] overflow-y-auto rounded-xl bg-raised p-1.5 shadow-[0_14px_36px_rgb(18_48_61/0.22)] dark:shadow-black/50"
 		>
 			{@render listLabel()}
-			<div id="town-results" role="listbox" aria-label="Località">
+			<!-- Don't preload on hover, because each preload fetches a forecast -->
+			<div id="town-results" role="listbox" aria-label="Località" data-sveltekit-preload-data="tap">
 				{#each results as result, index (result.slug)}
-					<button
-						type="button"
+					<a
+						href={resolve('/[[town]]', { town: result.slug })}
 						id="town-{index}"
 						role="option"
 						tabindex="-1"
 						aria-selected={index === activeIndex}
-						onclick={() => selectTown(result.slug)}
 						onpointermove={() => (activeIndex = index)}
 						class={[
-							'flex min-h-11 w-full cursor-pointer items-center justify-between gap-4 rounded-[7px] px-3 py-1 text-left',
+							'flex min-h-11 w-full items-center justify-between gap-4 rounded-[7px] px-3 py-1 text-left',
 							{ 'bg-rain/10 dark:bg-rain/20': index === activeIndex }
 						]}
 					>
 						{@render resultContent(result)}
-					</button>
+					</a>
 				{/each}
 			</div>
 			{@render noResults()}
@@ -271,7 +271,7 @@
 				placeholder="Cerca una località"
 				class="w-full min-w-0 outline-none placeholder:text-muted"
 				onkeydown={(event) => {
-					if (event.key === 'Enter' && results[0]) selectTown(results[0].slug);
+					if (event.key === 'Enter' && results[0]) goToTown(results[0].slug);
 				}}
 			/>
 			{@render clearButton()}
@@ -280,16 +280,18 @@
 			Chiudi
 		</button>
 	</div>
-	<div class="min-h-0 flex-1 overflow-y-auto overscroll-contain text-[17px]">
+	<div
+		data-sveltekit-preload-data="tap"
+		class="min-h-0 flex-1 overflow-y-auto overscroll-contain text-[17px]"
+	>
 		{@render listLabel()}
 		{#each results as result (result.slug)}
-			<button
-				type="button"
-				onclick={() => selectTown(result.slug)}
-				class="flex min-h-13 w-full cursor-pointer items-center justify-between gap-4 rounded-[7px] px-3 py-1 text-left active:bg-rain/10 dark:active:bg-rain/20"
+			<a
+				href={resolve('/[[town]]', { town: result.slug })}
+				class="flex min-h-13 w-full items-center justify-between gap-4 rounded-[7px] px-3 py-1 text-left active:bg-rain/10 dark:active:bg-rain/20"
 			>
 				{@render resultContent(result)}
-			</button>
+			</a>
 		{/each}
 		{@render noResults()}
 	</div>

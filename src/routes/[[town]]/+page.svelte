@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { invalidateAll } from '$app/navigation';
+	import { afterNavigate, invalidateAll } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import DayDetail from '../day-detail.svelte';
 	import RadarSection from '../radar-section.svelte';
@@ -14,9 +14,9 @@
 
 	let selectedDayIndex = $state(0);
 
-	onMount(() => {
-		addRecentTown(town);
+	afterNavigate(() => addRecentTown(town));
 
+	onMount(() => {
 		const refresh = () => void invalidateAll();
 		const interval = window.setInterval(refresh, 15 * 60 * 1000);
 		window.addEventListener('focus', refresh);
