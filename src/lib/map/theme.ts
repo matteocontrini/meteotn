@@ -5,6 +5,9 @@ type Colors = Partial<Record<PaintProperty, string>>;
 
 export type MapTheme = 'light' | 'dark' | 'satellite';
 
+/** Color of the country borders and coastlines above the satellite image */
+export const SATELLITE_BORDER = 'rgb(255 255 255 / 0.85)';
+
 const LAND = '#16282f';
 const LAND_DETAIL = '#1d333c';
 const FILLS: Record<string, string> = {
@@ -52,7 +55,7 @@ function getDarkColors({ id, type }: LayerSpecification): Colors {
 
 /** Colors of the borders and place names that stay above the satellite image */
 function getSatelliteColors(layer: LayerSpecification): Colors {
-	if (layer.id.startsWith('boundary')) return { 'line-color': 'rgb(255 255 255 / 0.6)' };
+	if (layer.id.startsWith('boundary')) return { 'line-color': SATELLITE_BORDER };
 	if (layer.type !== 'symbol') return getDarkColors(layer);
 	return { 'text-color': '#ffffff', 'text-halo-color': '#0e1c24' };
 }

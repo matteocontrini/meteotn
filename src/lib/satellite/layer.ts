@@ -1,5 +1,6 @@
 import type { ImageLayer, MapImage } from '$lib/map/layer';
-import type { Map } from 'maplibre-gl';
+import { SATELLITE_BORDER } from '$lib/map/theme';
+import type { FilterSpecification, Map } from 'maplibre-gl';
 import { AREAS, getImageUrl, preloadImage, type Area } from './images';
 
 /** Zoom level where the images of the Alps appear */
@@ -7,6 +8,7 @@ const DETAIL_ZOOM = 4.4;
 /** Zoom level where the names of the cities appear */
 export const NAMES_ZOOM = 5;
 const DETAIL_ANCHOR = 'satellite-detail';
+const COASTLINES_OUTLINE = 'coastlines-outline';
 
 /** Map layers with one image each. Only one is visible. */
 class ImageStack {
@@ -98,9 +100,10 @@ export class SatelliteLayer implements ImageLayer<MapImage> {
 			{ id: DETAIL_ANCHOR, type: 'background', layout: { visibility: 'none' } },
 			beforeId
 		);
+		this.addCoastlines(map, beforeId);
 		const show = () => this.show();
 		this.europe = new ImageStack(map, 'europe', DETAIL_ANCHOR, show);
-		this.alps = new ImageStack(map, 'alps', beforeId, show);
+		this.alps = new ImageStack(map, 'alps', COASTLINES_OUTLINE, show);
 		map.on('zoomend', () => {
 			this.loadDetails();
 			this.show();
@@ -132,6 +135,32 @@ export class SatelliteLayer implements ImageLayer<MapImage> {
 			} else if (type === 'symbol') {
 				map.setLayerZoomRange(id, Math.max(minzoom, NAMES_ZOOM), maxzoom);
 			}
+		}
+	}
+
+	/** Draw the coastlines, and a dark outline below them and below the country borders */
+	private addCoastlines(map: Map, beforeId: string) {
+		const isOcean: FilterSpecification = ['==', ['get', 'class'], 'ocean'];
+		const isCountry = map.getFilter('boundary_2') as FilterSpecification;
+		const outline = { color: 'rgb(11 24 32 / 0.45)', width: 3 };
+		const lines = [
+			{ id: COASTLINES_OUTLINE, layer: 'water', filter: isOcean, ...outline },
+			{ id: 'borders-outline', layer: 'boundary', filter: isCountry, ...outline },
+			{ id: 'coastlines', layer: 'water', filter: isOcean, color: SATELLITE_BORDER, width: 1.1 }
+		];
+		for (const { id, layer, filter, color, width } of lines) {
+			map.addLayer(
+				{
+					id,
+					type: 'line',
+					source: 'openmaptiles',
+					'source-layer': layer,
+					filter,
+					layout: { 'line-join': 'round' },
+					paint: { 'line-color': color, 'line-width': width }
+				},
+				beforeId
+			);
 		}
 	}
 
