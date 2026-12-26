@@ -2,7 +2,9 @@
 export const MIN_DBZ = 7;
 const MAX_DBZ = 60;
 
-const STOPS: { dbz: number; color: [number, number, number] }[] = [
+type Stop = { dbz: number; color: [number, number, number] };
+
+const LIGHT_STOPS: Stop[] = [
 	{ dbz: 7, color: [173, 212, 242] },
 	{ dbz: 15, color: [104, 170, 226] },
 	{ dbz: 22, color: [27, 102, 168] },
@@ -14,17 +16,31 @@ const STOPS: { dbz: number; color: [number, number, number] }[] = [
 	{ dbz: 60, color: [150, 30, 160] }
 ];
 
+/** Weak rain is dark here, so that it stands out less than strong rain on the dark map */
+const DARK_STOPS: Stop[] = [
+	{ dbz: 7, color: [36, 78, 122] },
+	{ dbz: 15, color: [40, 106, 168] },
+	{ dbz: 22, color: [70, 150, 218] },
+	{ dbz: 28, color: [48, 176, 132] },
+	{ dbz: 34, color: [134, 204, 72] },
+	...LIGHT_STOPS.slice(5)
+];
+
+function getStops(isDark: boolean): Stop[] {
+	return isDark ? DARK_STOPS : LIGHT_STOPS;
+}
+
 /** Pixel value of the Meteotrentino files. See docs/radar-and-nowcasting-sources.md */
 export function toPixelValue(dbz: number): number {
 	return (dbz + 22) * 2;
 }
 
-function getColor(dbz: number): [number, number, number] {
-	const next = STOPS.findIndex((stop) => stop.dbz >= dbz);
-	if (next === -1) return STOPS[STOPS.length - 1].color;
-	if (next === 0) return STOPS[0].color;
+function getColor(stops: Stop[], dbz: number): [number, number, number] {
+	const next = stops.findIndex((stop) => stop.dbz >= dbz);
+	if (next === -1) return stops[stops.length - 1].color;
+	if (next === 0) return stops[0].color;
 
-	const [from, to] = [STOPS[next - 1], STOPS[next]];
+	const [from, to] = [stops[next - 1], stops[next]];
 	const ratio = (dbz - from.dbz) / (to.dbz - from.dbz);
 	return [0, 1, 2].map((channel) =>
 		Math.round(from.color[channel] + (to.color[channel] - from.color[channel]) * ratio)
@@ -32,14 +48,18 @@ function getColor(dbz: number): [number, number, number] {
 }
 
 /** RGBA color for each of the 256 pixel values */
-export function createColorTable(): Uint8Array {
+export function createColorTable(isDark: boolean): Uint8Array {
+	const stops = getStops(isDark);
 	const table = new Uint8Array(256 * 4);
 	for (let value = 0; value < 256; value++) {
-		table.set([...getColor(value / 2 - 22), 255], value * 4);
+		table.set([...getColor(stops, value / 2 - 22), 255], value * 4);
 	}
 	return table;
 }
 
-export const LEGEND_GRADIENT = `linear-gradient(to right, ${STOPS.map(
-	({ dbz, color }) => `rgb(${color.join(' ')}) ${((dbz - MIN_DBZ) / (MAX_DBZ - MIN_DBZ)) * 100}%`
-).join(', ')})`;
+export function getLegendGradient(isDark: boolean): string {
+	const colors = getStops(isDark).map(
+		({ dbz, color }) => `rgb(${color.join(' ')}) ${((dbz - MIN_DBZ) / (MAX_DBZ - MIN_DBZ)) * 100}%`
+	);
+	return `linear-gradient(to right, ${colors.join(', ')})`;
+}

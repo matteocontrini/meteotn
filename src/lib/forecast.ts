@@ -59,9 +59,9 @@ export function getRainDrops(millimeters: number): number {
 }
 
 const GUST_LEVELS = [
-	{ from: 80, background: '#6b3fa0', color: '#ffffff' },
-	{ from: 60, background: '#b79adf', color: '#12303d' },
-	{ from: 40, background: '#ddd0f0', color: '#12303d' }
+	{ from: 80, background: 'var(--color-gust-80)', color: 'var(--color-on-gust-80)' },
+	{ from: 60, background: 'var(--color-gust-60)', color: 'var(--color-on-gust-60)' },
+	{ from: 40, background: 'var(--color-gust-40)', color: 'var(--color-on-gust-40)' }
 ];
 
 /** Color level of strong gusts, or undefined below 40 km/h */

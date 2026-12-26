@@ -1,10 +1,15 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
+	import { ModeWatcher, userPrefersMode } from 'mode-watcher';
 	import { onMount } from 'svelte';
 	import ClassicPage from '../classic/classic-page.svelte';
 	import DesignSwitch from '../design-switch.svelte';
+	import ThemeSwitch from '../theme-switch.svelte';
 	import TownPage from '../town-page.svelte';
 	import { addRecentTown } from '$lib/recent-towns';
+
+	const LIGHT_BACKGROUND = '#f2f8fe';
+	const DARK_BACKGROUND = '#0b1820';
 
 	let { data } = $props();
 	let icons = $derived(data.icons);
@@ -33,13 +38,27 @@
 <svelte:head>
 	<title>Meteo {town.name}</title>
 	<meta name="description" content="Previsioni meteo per {town.name} ({town.elevation} m) per i prossimi 5 giorni." />
-	<meta name="theme-color" content={data.isClassicDesign ? '#ffffff' : '#f2f8fe'} />
+	{#if data.isClassicDesign}
+		<meta name="theme-color" content="#ffffff" />
+	{:else}
+		<meta
+			name="theme-color"
+			media="(prefers-color-scheme: light)"
+			content={userPrefersMode.current === 'dark' ? DARK_BACKGROUND : LIGHT_BACKGROUND}
+		/>
+		<meta
+			name="theme-color"
+			media="(prefers-color-scheme: dark)"
+			content={userPrefersMode.current === 'light' ? LIGHT_BACKGROUND : DARK_BACKGROUND}
+		/>
+	{/if}
 </svelte:head>
 
 {#if data.isClassicDesign}
 	<ClassicPage {town} {towns} {icons} {days} bind:selectedDayIndex />
 	<DesignSwitch design="new" />
 {:else}
+	<ModeWatcher />
 	<div data-design="new" class="font-instrument text-ink">
 		<TownPage
 			{town}
@@ -49,6 +68,7 @@
 			showSunshine={data.showSunshine}
 			bind:selectedDayIndex
 		/>
+		<ThemeSwitch />
 		<DesignSwitch design="classic" />
 	</div>
 {/if}

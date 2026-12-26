@@ -52,7 +52,7 @@
 			<iframe
 				src="https://meteo.report/model_widget/?mode=l"
 				title="Previsione precipitazioni"
-				class="mx-auto h-[560px] w-[350px] max-w-full rounded-[14px]"
+				class="mx-auto h-[560px] w-[350px] max-w-full rounded-[14px] scheme-light dark:brightness-80"
 			></iframe>
 		</section>
 	</main>

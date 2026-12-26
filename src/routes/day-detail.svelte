@@ -10,7 +10,8 @@
 		getHourIconUrl,
 		getRainDrops,
 		isCurrentTimeSlot,
-		isToday
+		isToday,
+		SLOT_HOURS
 	} from '$lib/forecast';
 	import { curveMonotoneX, line } from 'd3-shape';
 	import DropIcon from './drop-icon.svelte';
@@ -30,7 +31,7 @@
 
 	let { days, icons, selectedDayIndex }: Props = $props();
 
-	const CALM_GUST_BACKGROUND = '#f1ecf9';
+	const CALM_GUST_BACKGROUND = 'var(--color-gust)';
 	const EMPTY = '–';
 	const MAX_RAIN_BAR_HEIGHT = 60;
 	const LABEL_COLUMN_WIDTH = 18;
@@ -76,7 +77,7 @@
 				rainProbability > 0
 					? {
 							text: `${rainProbability}%`,
-							background: `rgb(27 102 168 / ${0.08 + rainProbability * 0.0052})`
+							background: mixWithSurface('--color-rain', 8 + rainProbability * 0.52)
 						}
 					: { text: EMPTY }
 		},
@@ -86,7 +87,10 @@
 				sunshineDuration > 0
 					? {
 							text: formatNumber(sunshineDuration),
-							background: `rgb(247 193 38 / ${0.16 + 0.74 * Math.min(1, sunshineDuration / 3)})`
+							background: mixWithSurface(
+								'--color-sunshine-cell',
+								18 + 82 * Math.min(1, sunshineDuration / SLOT_HOURS)
+							)
 						}
 					: { text: EMPTY }
 		},
@@ -134,9 +138,9 @@
 			: 'border-l border-ink/14 md:border-hairline';
 	}
 
-	/** Put white under the translucent color, so that the current hour doesn't change it */
-	function getCellBackground({ background }: Cell): string | undefined {
-		return background && `linear-gradient(${background}, ${background}), white`;
+	/** Mix with an opaque color, so that the current hour doesn't show through */
+	function mixWithSurface(color: string, percentage: number): string {
+		return `color-mix(in srgb, var(${color}) ${percentage}%, var(--color-surface))`;
 	}
 
 	function rainBarHeight(millimeters: number): number {
@@ -186,12 +190,12 @@
 {/snippet}
 
 {#snippet phoneRowLabel(label: string)}
-	<p class="border-t border-[#c3d2da] px-3.5 pt-[5px] pb-0.5 text-sm leading-tight text-muted">
+	<p class="border-t border-row-line px-3.5 pt-[5px] pb-0.5 text-sm leading-tight text-muted">
 		{label}
 	</p>
 {/snippet}
 
-<section class="rounded-[14px] bg-white pt-[18px] pb-2.5 md:px-6 md:pt-6 md:pb-5">
+<section class="rounded-[14px] bg-surface pt-[18px] pb-2.5 md:px-6 md:pt-6 md:pb-5">
 	<div class="px-3.5 md:flex md:items-baseline md:gap-3.5 md:px-0">
 		<h2 class="text-[21px] leading-tight font-semibold tracking-tight md:text-[26px]">{title}</h2>
 		<p class="text-muted md:text-lg">{icons[day.dailyForecast.skyCondition].name}</p>
@@ -201,7 +205,7 @@
 	<div class="relative isolate mt-5 tabular-nums md:hidden">
 		{#if currentIndex >= 0}
 			<div
-				class="absolute -top-4 bottom-0 -z-10 rounded-lg bg-[#f1f4f6]"
+				class="absolute -top-4 bottom-0 -z-10 rounded-lg bg-current-hour"
 				style:left={`${(currentIndex / hours.length) * 100}%`}
 				style:width={`${100 / hours.length}%`}
 			></div>
@@ -253,7 +257,7 @@
 							{formatTemperature(hour.temperature)}
 						</span>
 						<span
-							class="absolute size-2 -translate-1/2 rounded-full bg-temperature ring-2 ring-white"
+							class="absolute size-2 -translate-1/2 rounded-full bg-temperature ring-2 ring-surface"
 						></span>
 					</div>
 				{/each}
@@ -287,7 +291,7 @@
 							'flex h-[30px] min-w-0 flex-1 items-center justify-center gap-0.5',
 							getDividerClass(index)
 						]}
-						style:background={getCellBackground(cell)}
+						style:background={cell.background}
 						style:color={cell.color}
 					>
 						{@render cellText(cell)}
@@ -301,7 +305,7 @@
 		<div class="relative hidden flex-[1_1_640px] md:block">
 			{#if currentIndex >= 0}
 				<div
-					class="absolute -top-[18px] bottom-0 rounded-lg bg-[#f1f4f6]"
+					class="absolute -top-[18px] bottom-0 rounded-lg bg-current-hour"
 					style:left={`${LABEL_COLUMN_WIDTH + currentIndex * tableColumnWidth}%`}
 					style:width={`${tableColumnWidth}%`}
 				></div>
@@ -344,7 +348,7 @@
 									{@const drops = getRainDrops(hour.rainFall)}
 									<div class="flex justify-center gap-px">
 										{#each { length: 4 }, drop}
-											<DropIcon class={['w-3', drop < drops ? 'text-rain' : 'text-[#d3dee8]']} />
+											<DropIcon class={['w-3', drop < drops ? 'text-rain' : 'text-drop-empty']} />
 										{/each}
 									</div>
 									<div class="mt-px text-sm leading-[15px]">{formatNumber(hour.rainFall)}</div>
@@ -362,7 +366,7 @@
 								<td class={getDividerClass(index)}>
 									<div
 										class="mx-0.5 flex h-7 items-center justify-center gap-[3px] rounded-[5px]"
-										style:background={getCellBackground(cell)}
+										style:background={cell.background}
 										style:color={cell.color}
 									>
 										{@render cellText(cell)}

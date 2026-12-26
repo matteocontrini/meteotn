@@ -2,7 +2,7 @@
 	import { pushState } from '$app/navigation';
 	import type { Town } from '$lib/api';
 	import { formatHour } from '$lib/forecast';
-	import { LEGEND_GRADIENT } from '$lib/radar/colors';
+	import { getLegendGradient } from '$lib/radar/colors';
 	import {
 		IMAGE_INTERVAL,
 		loadImages,
@@ -10,9 +10,11 @@
 		type RadarImage
 	} from '$lib/radar/images';
 	import { RadarLayer } from '$lib/radar/layer';
-	import { Map, Marker, setWorkerUrl } from 'maplibre-gl';
+	import { setMapTheme } from '$lib/radar/map-theme';
+	import { Map, Marker, setWorkerUrl, type LayerSpecification } from 'maplibre-gl';
 	import mapWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 	import 'maplibre-gl/dist/maplibre-gl.css';
+	import { mode } from 'mode-watcher';
 	import { onMount, tick, untrack } from 'svelte';
 	import RadarRuler from './radar-ruler.svelte';
 
@@ -36,6 +38,8 @@
 	let expandButton = $state<HTMLButtonElement>();
 	let ruler = $state<ReturnType<typeof RadarRuler>>();
 	let map = $state.raw<Map>();
+	/** Layers of the map with their original colors */
+	let lightLayers = $state.raw<LayerSpecification[]>([]);
 	let images = $state.raw<RadarImage[]>([]);
 	let time = $state(0);
 	let now = $state(Date.now());
@@ -46,11 +50,16 @@
 	let isExpanded = $state(false);
 
 	const layer = new RadarLayer();
+	let isDark = $derived(mode.current === 'dark');
 	let stops = $derived(images.map((image) => image.time));
 	let latest = $derived(stops[stops.length - 1] ?? 0);
 	let minutesAgo = $derived(Math.max(0, Math.floor((now - time) / MINUTE)));
 
 	$effect(() => layer.setIndex(Math.max(0, stops.indexOf(time))));
+	$effect(() => layer.setDark(isDark));
+	$effect(() => {
+		if (map) setMapTheme(map, lightLayers, isDark);
+	});
 
 	onMount(() => {
 		setWorkerUrl(mapWorkerUrl);
@@ -78,6 +87,7 @@
 		newMap.touchZoomRotate.disableRotation();
 		newMap.keyboard.disableRotation();
 		newMap.on('style.load', () => {
+			lightLayers = newMap.getStyle().layers;
 			// Keep borders and place names above the rain
 			newMap.addLayer(layer, 'boundary_3');
 			for (const { id } of newMap.getStyle().layers) {
@@ -96,7 +106,7 @@
 	$effect(() => {
 		if (!map) return;
 		const element = document.createElement('div');
-		element.className = 'size-3 rounded-full border-2 border-white bg-ink shadow';
+		element.className = 'size-3 rounded-full border-2 border-on-ink bg-ink shadow';
 		const marker = new Marker({ element })
 			.setLngLat([Number(town.longitude), Number(town.latitude)])
 			.addTo(map);
@@ -229,7 +239,7 @@
 		'flex max-h-none max-w-none flex-col overflow-hidden p-0 text-ink',
 		isExpanded
 			? 'fixed inset-0 m-0 h-dvh w-full bg-mist'
-			: 'static m-0 size-full rounded-[14px] bg-white'
+			: 'static m-0 size-full rounded-[14px] bg-surface'
 	]}
 >
 	<div class="relative min-h-0 flex-1">
@@ -237,7 +247,7 @@
 			<button
 				type="button"
 				onclick={collapse}
-				class="absolute top-3.5 left-3.5 z-10 flex h-11 cursor-pointer items-center gap-2 rounded-[10px] bg-white pr-4 pl-3 font-semibold shadow-md"
+				class="absolute top-3.5 left-3.5 z-10 flex h-11 cursor-pointer items-center gap-2 rounded-[10px] bg-raised pr-4 pl-3 font-semibold shadow-md"
 			>
 				<svg
 					aria-hidden="true"
@@ -253,7 +263,7 @@
 				Chiudi
 			</button>
 			<div
-				class="absolute top-3.5 right-3.5 z-10 flex flex-col divide-y divide-hairline overflow-hidden rounded-[10px] bg-white text-[22px] shadow-md"
+				class="absolute top-3.5 right-3.5 z-10 flex flex-col divide-y divide-hairline overflow-hidden rounded-[10px] bg-raised text-[22px] shadow-md"
 			>
 				<button
 					type="button"
@@ -276,7 +286,7 @@
 				class="absolute inset-0 z-10 flex cursor-pointer items-start justify-end rounded-t-[14px] p-3 -outline-offset-3 focus-visible:outline-3 focus-visible:outline-rain"
 			>
 				<span
-					class="flex h-11 items-center gap-2 rounded-[10px] bg-white pr-4 pl-3 font-semibold shadow-md"
+					class="flex h-11 items-center gap-2 rounded-[10px] bg-raised pr-4 pl-3 font-semibold shadow-md"
 				>
 					<svg
 						aria-hidden="true"
@@ -295,10 +305,10 @@
 			</button>
 		{/if}
 
-		<div bind:this={mapElement} class="size-full bg-[#f2f3f0]"></div>
+		<div bind:this={mapElement} class="size-full bg-map"></div>
 
 		<p
-			class="absolute right-0 bottom-0 z-10 rounded-tl-md bg-white/85 px-1.5 text-xs leading-5 text-muted"
+			class="absolute right-0 bottom-0 z-10 rounded-tl-md bg-surface/85 px-1.5 text-xs leading-5 text-muted"
 		>
 			<a href="https://www.meteotrentino.it">Meteotrentino</a>,
 			<a href="https://openfreemap.org">OpenFreeMap</a>,
@@ -315,7 +325,7 @@
 				type="button"
 				onclick={togglePlay}
 				aria-label={isPlaying ? 'Pausa' : 'Riproduci'}
-				class="flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-ink text-white"
+				class="flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-ink text-on-ink"
 			>
 				<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" class="size-6">
 					<path d={isPlaying ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5v14l11-7z'} />
@@ -339,7 +349,7 @@
 				/>
 			</div>
 			<div class="ml-auto w-[104px] shrink-0 text-[13px] text-muted md:ml-0 md:w-[150px]">
-				<div class="h-2 rounded-full" style:background={LEGEND_GRADIENT}></div>
+				<div class="h-2 rounded-full" style:background={getLegendGradient(isDark)}></div>
 				<div class="mt-1 flex justify-between leading-tight">
 					<span>debole</span>
 					<span>forte</span>

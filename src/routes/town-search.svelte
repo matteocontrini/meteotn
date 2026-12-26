@@ -185,7 +185,7 @@
 <div class="relative hidden w-[340px] shrink-0 md:block">
 	<div
 		class={[
-			'flex h-[46px] items-center gap-2.5 rounded-[10px] bg-white px-3.5 focus-within:ring-2 focus-within:ring-rain',
+			'flex h-[46px] items-center gap-2.5 rounded-[10px] bg-surface px-3.5 focus-within:ring-2 focus-within:ring-rain',
 			{ 'ring-2 ring-rain': isOpen }
 		]}
 	>
@@ -216,7 +216,7 @@
 		<div
 			role="presentation"
 			onmousedown={(event) => event.preventDefault()}
-			class="absolute inset-x-0 top-full z-10 mt-2 max-h-[372px] overflow-y-auto rounded-xl bg-white p-1.5 shadow-[0_14px_36px_rgb(18_48_61/0.22)]"
+			class="absolute inset-x-0 top-full z-10 mt-2 max-h-[372px] overflow-y-auto rounded-xl bg-raised p-1.5 shadow-[0_14px_36px_rgb(18_48_61/0.22)] dark:shadow-black/50"
 		>
 			{@render listLabel()}
 			<div id="town-results" role="listbox" aria-label="Località">
@@ -231,7 +231,7 @@
 						onpointermove={() => (activeIndex = index)}
 						class={[
 							'flex min-h-11 w-full cursor-pointer items-center justify-between gap-4 rounded-[7px] px-3 py-1 text-left',
-							{ 'bg-rain/10': index === activeIndex }
+							{ 'bg-rain/10 dark:bg-rain/20': index === activeIndex }
 						]}
 					>
 						{@render resultContent(result)}
@@ -248,7 +248,7 @@
 	type="button"
 	aria-label="Cerca una località"
 	onclick={openDialog}
-	class="flex size-[46px] shrink-0 cursor-pointer items-center justify-center rounded-[10px] bg-white md:hidden"
+	class="flex size-[46px] shrink-0 cursor-pointer items-center justify-center rounded-[10px] bg-surface md:hidden"
 >
 	{@render searchIcon('size-5')}
 </button>
@@ -256,11 +256,11 @@
 <dialog
 	bind:this={dialogElement}
 	aria-label="Cerca una località"
-	class="m-0 h-dvh max-h-none w-full max-w-none flex-col gap-3 bg-white px-3 py-5 font-instrument text-ink open:flex md:hidden"
+	class="m-0 h-dvh max-h-none w-full max-w-none flex-col gap-3 bg-surface px-3 py-5 font-instrument text-ink open:flex md:hidden"
 >
 	<div class="flex items-center gap-1">
 		<div
-			class="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-[10px] bg-rain/10 px-3 focus-within:ring-2 focus-within:ring-rain"
+			class="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-[10px] bg-rain/10 px-3 focus-within:ring-2 focus-within:ring-rain dark:bg-raised"
 		>
 			{@render searchIcon('size-[18px] text-muted')}
 			<input
@@ -286,7 +286,7 @@
 			<button
 				type="button"
 				onclick={() => selectTown(result.slug)}
-				class="flex min-h-13 w-full cursor-pointer items-center justify-between gap-4 rounded-[7px] px-3 py-1 text-left active:bg-rain/10"
+				class="flex min-h-13 w-full cursor-pointer items-center justify-between gap-4 rounded-[7px] px-3 py-1 text-left active:bg-rain/10 dark:active:bg-rain/20"
 			>
 				{@render resultContent(result)}
 			</button>

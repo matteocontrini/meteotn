@@ -127,7 +127,7 @@
 			aria-hidden="true"
 			class={[
 				'relative h-5 w-9 rounded-full transition-colors',
-				isSunshineVisible ? 'bg-[#d98a00]' : 'bg-[#9fb4c4]'
+				isSunshineVisible ? 'bg-[#d98a00]' : 'bg-switch-off'
 			]}
 		>
 			<span
@@ -157,7 +157,7 @@
 				onclick={() => (selectedDayIndex = index)}
 				class={[
 					'flex cursor-pointer flex-col items-center justify-between rounded-t-[14px] pt-2.5 pb-2 whitespace-nowrap lg:pt-3.5 lg:pb-4',
-					{ 'bg-white': index === selectedDayIndex }
+					{ 'bg-surface': index === selectedDayIndex }
 				]}
 			>
 				<span class="flex flex-col items-center gap-0.5 lg:gap-1">
@@ -226,7 +226,7 @@
 			{#each days.slice(1) as day, index (day.date)}
 				{#if index !== selectedDayIndex && index + 1 !== selectedDayIndex}
 					<div
-						class="absolute inset-y-0 w-px bg-[#b0c7da]"
+						class="absolute inset-y-0 w-px bg-day-line"
 						style:left={left((index + 1) * 24)}
 					></div>
 				{/if}
@@ -237,7 +237,7 @@
 					{#each slots as { forecast, position } (position)}
 						{#if forecast.sunshineDuration > 0}
 							<div
-								class="absolute inset-y-0 bg-[#ffc800]"
+								class="absolute inset-y-0 bg-sunshine"
 								style:left={left(position)}
 								style:width={left(SLOT_HOURS)}
 								style:opacity={sunshineOpacity(forecast.sunshineDuration)}
@@ -250,7 +250,7 @@
 					<div
 						class={[
 							'absolute inset-x-0 h-px',
-							position === 0 ? 'bg-[#6f8a96]' : temperature === 0 ? 'bg-[#a2bcd1]' : 'bg-[#d3e2ef]'
+							position === 0 ? 'bg-[#6f8a96]' : temperature === 0 ? 'bg-grid-zero' : 'bg-grid'
 						]}
 						style:bottom={`${position * 100}%`}
 					></div>
@@ -261,7 +261,7 @@
 						{formatTemperature(temperature)}
 					</span>
 					<span
-						class="absolute left-full ml-[5px] translate-y-1/2 text-[13px] leading-none text-rain lg:ml-3 lg:text-[15px]"
+						class="absolute left-full ml-[5px] translate-y-1/2 text-[13px] leading-none text-rain-label lg:ml-3 lg:text-[15px]"
 						style:bottom={`${position * 100}%`}
 					>
 						{rain}
@@ -272,7 +272,9 @@
 				>
 					°C
 				</span>
-				<span class="absolute top-full left-full mt-8 ml-0.5 text-[13px] text-rain lg:mt-2 lg:ml-3">
+				<span
+					class="absolute top-full left-full mt-8 ml-0.5 text-[13px] text-rain-label lg:mt-2 lg:ml-3"
+				>
 					mm<span class="hidden lg:inline">/3h</span>
 				</span>
 
@@ -281,7 +283,7 @@
 						<div
 							class={[
 								'absolute bottom-0 rounded-t-xs border-r border-transparent bg-clip-padding lg:rounded-t lg:border-r-2',
-								index === hoveredIndex ? 'bg-rain-dark' : 'bg-rain'
+								index === hoveredIndex ? 'bg-rain-active' : 'bg-rain'
 							]}
 							style:left={left(slot.position)}
 							style:width={left(SLOT_HOURS)}
@@ -336,7 +338,7 @@
 						style:left={left(nowPosition)}
 					></div>
 					<span
-						class="absolute -top-5 -translate-x-1/2 rounded-md bg-ink px-[7px] text-[13px] leading-[19px] font-semibold text-white lg:-top-[26px] lg:rounded-[7px] lg:px-2 lg:text-sm lg:leading-[22px]"
+						class="absolute -top-5 -translate-x-1/2 rounded-md bg-ink px-[7px] text-[13px] leading-[19px] font-semibold text-on-ink lg:-top-[26px] lg:rounded-[7px] lg:px-2 lg:text-sm lg:leading-[22px]"
 						style:left={`clamp(20px, ${left(nowPosition)}, 100% - 20px)`}
 					>
 						ora
@@ -350,12 +352,12 @@
 						style:left={left(hovered.position)}
 					></div>
 					<div
-						class="hover-mark absolute size-3 -translate-1/2 rounded-full bg-temperature ring-2 ring-white"
+						class="hover-mark absolute size-3 -translate-1/2 rounded-full bg-temperature ring-2 ring-surface"
 						style:left={left(hovered.position)}
 						style:top={`${temperatureY(temperature)}%`}
 					></div>
 					<span
-						class="hover-mark tooltip -mt-3 -translate-x-1/2 -translate-y-full bg-[#b4430b]"
+						class="hover-mark tooltip -mt-3 -translate-x-1/2 -translate-y-full bg-[#b4430b] text-white"
 						style:left={left(hovered.position)}
 						style:top={`${temperatureY(temperature)}%`}
 					>
@@ -363,7 +365,7 @@
 					</span>
 					{#if rainFall > 0}
 						<span
-							class="hover-mark tooltip mb-[5px] -translate-x-1/2 bg-rain"
+							class="hover-mark tooltip mb-[5px] -translate-x-1/2 bg-[#1b66a8] text-white"
 							style:left={left(hovered.position + SLOT_HOURS / 2)}
 							style:bottom={`${rainHeight(rainFall)}%`}
 						>
@@ -371,7 +373,7 @@
 						</span>
 					{/if}
 					<span
-						class="hover-mark tooltip top-full mt-[7px] -translate-x-1/2 bg-ink"
+						class="hover-mark tooltip top-full mt-[7px] -translate-x-1/2 bg-ink text-on-ink"
 						style:left={left(hovered.position)}
 					>
 						{formatHour(time)}
@@ -407,7 +409,6 @@
 		position: absolute;
 		padding: 0 7px;
 		border-radius: 6px;
-		color: white;
 		font-size: 15px;
 		font-weight: 600;
 		line-height: 22px;

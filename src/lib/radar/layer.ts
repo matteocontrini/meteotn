@@ -63,11 +63,19 @@ export class RadarLayer implements CustomLayerInterface {
 	private uniforms: Partial<Record<(typeof UNIFORMS)[number], WebGLUniformLocation | null>> = {};
 	private images: RadarImage[] = [];
 	private mustUpload = false;
+	private isDark = false;
+	private mustUploadColors = false;
 	private index = 0;
 
 	setImages(images: RadarImage[]) {
 		this.images = images;
 		this.mustUpload = true;
+		this.map?.triggerRepaint();
+	}
+
+	setDark(isDark: boolean) {
+		this.isDark = isDark;
+		this.mustUploadColors = true;
 		this.map?.triggerRepaint();
 	}
 
@@ -103,12 +111,7 @@ export class RadarLayer implements CustomLayerInterface {
 
 		this.imagesTexture = gl.createTexture();
 		this.colorsTexture = gl.createTexture();
-		const table = createColorTable();
-		resetPixelStorage(gl);
-		gl.activeTexture(gl.TEXTURE0);
-		gl.bindTexture(gl.TEXTURE_2D, this.colorsTexture);
-		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, table);
-		setTextureParameters(gl, gl.TEXTURE_2D);
+		this.mustUploadColors = true;
 	}
 
 	onRemove(_: Map, context: WebGLRenderingContext | WebGL2RenderingContext) {
@@ -129,6 +132,7 @@ export class RadarLayer implements CustomLayerInterface {
 
 		const gl = context as WebGL2RenderingContext;
 		if (this.mustUpload) this.uploadImages(gl);
+		if (this.mustUploadColors) this.uploadColors(gl);
 
 		gl.useProgram(this.program);
 		gl.uniformMatrix4fv(
@@ -154,6 +158,16 @@ export class RadarLayer implements CustomLayerInterface {
 		gl.bindVertexArray(this.vertexArray);
 		gl.drawArrays(gl.TRIANGLES, 0, MESH_SIZE * MESH_SIZE * 6);
 		gl.bindVertexArray(null);
+	}
+
+	private uploadColors(gl: WebGL2RenderingContext) {
+		this.mustUploadColors = false;
+		const table = createColorTable(this.isDark);
+		resetPixelStorage(gl);
+		gl.activeTexture(gl.TEXTURE0);
+		gl.bindTexture(gl.TEXTURE_2D, this.colorsTexture);
+		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, table);
+		setTextureParameters(gl, gl.TEXTURE_2D);
 	}
 
 	private uploadImages(gl: WebGL2RenderingContext) {
