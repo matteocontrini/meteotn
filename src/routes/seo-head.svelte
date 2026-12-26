@@ -1,0 +1,54 @@
+<script lang="ts">
+	import type { Town } from '$lib/api';
+	import { DEFAULT_TOWN_SLUG, getCanonicalUrl, SITE_NAME, SITE_URL } from '$lib/site';
+
+	interface Props {
+		town: Town;
+	}
+
+	let { town }: Props = $props();
+
+	let title = $derived(`Meteo ${town.name}: previsioni a 5 giorni e radar`);
+	let description = $derived(
+		`Previsioni meteo per ${town.name} (${town.elevation} m) per i prossimi 5 giorni.`
+	);
+	let url = $derived(getCanonicalUrl(town.slug));
+	let structuredData = $derived(
+		town.slug === DEFAULT_TOWN_SLUG
+			? {
+					'@context': 'https://schema.org',
+					'@type': 'WebSite',
+					name: SITE_NAME,
+					url
+				}
+			: {
+					'@context': 'https://schema.org',
+					'@type': 'BreadcrumbList',
+					itemListElement: [
+						{ '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${SITE_URL}/` },
+						{ '@type': 'ListItem', position: 2, name: town.name, item: url }
+					]
+				}
+	);
+	// Escape "<", so that the data can't close the script element
+	let structuredDataJson = $derived(JSON.stringify(structuredData).replaceAll('<', '\\u003c'));
+</script>
+
+<svelte:head>
+	<title>{title}</title>
+	<link rel="canonical" href={url} />
+	<meta name="description" content={description} />
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content={SITE_NAME} />
+	<meta property="og:locale" content="it_IT" />
+	<meta property="og:url" content={url} />
+	<meta property="og:title" content={title} />
+	<meta property="og:description" content={description} />
+	<meta property="og:image" content="{SITE_URL}/og-image.png" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta property="og:image:alt" content="{SITE_NAME}: previsioni e radar per il Trentino" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+	{@html `<script type="application/ld+json">${structuredDataJson}</` + 'script>'}
+</svelte:head>

@@ -1,4 +1,5 @@
-const SITE_URL = 'https://meteo.tn.it';
+export const SITE_NAME = 'meteo.tn.it';
+export const SITE_URL = 'https://meteo.tn.it';
 
 /** Slug of the town on the homepage */
 export const DEFAULT_TOWN_SLUG = 'trento';
