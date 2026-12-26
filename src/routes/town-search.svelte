@@ -256,7 +256,7 @@
 <dialog
 	bind:this={dialogElement}
 	aria-label="Cerca una località"
-	class="m-0 h-dvh max-h-none w-full max-w-none flex-col gap-3 bg-surface px-3 py-5 font-instrument text-ink open:flex md:hidden"
+	class="m-0 h-dvh max-h-none w-full max-w-none flex-col gap-3 bg-surface px-3 py-5 text-ink open:flex md:hidden"
 >
 	<div class="flex items-center gap-1">
 		<div

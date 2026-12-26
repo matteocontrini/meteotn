@@ -8,7 +8,6 @@ import { error, redirect } from '@sveltejs/kit';
 
 const getIcons = cached('icons', fetchIcons);
 
-const DESIGN_COOKIE = 'design';
 const SUNSHINE_COOKIE = 'sunshine';
 
 export const load = async ({ params, cookies, url }) => {
@@ -71,21 +70,6 @@ export const load = async ({ params, cookies, url }) => {
 		towns,
 		icons,
 		days,
-		isClassicDesign: cookies.get(DESIGN_COOKIE) === 'classic',
 		showSunshine: cookies.get(SUNSHINE_COOKIE) === 'visible'
 	};
-};
-
-export const actions = {
-	design: async ({ request, cookies, url }) => {
-		const data = await request.formData();
-
-		if (data.get('design') === 'classic') {
-			cookies.set(DESIGN_COOKIE, 'classic', { path: '/', maxAge: 60 * 60 * 24 * 365 });
-		} else {
-			cookies.delete(DESIGN_COOKIE, { path: '/' });
-		}
-
-		redirect(303, url.pathname);
-	}
 };

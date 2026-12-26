@@ -1,9 +1,12 @@
 <script lang="ts">
 	import '@fontsource-variable/instrument-sans';
-	import '@fontsource-variable/inter';
 	import './app.css';
 	import { afterNavigate } from '$app/navigation';
+	import { ModeWatcher, userPrefersMode } from 'mode-watcher';
 	import favicon from '$lib/assets/favicon.svg';
+
+	const LIGHT_BACKGROUND = '#f2f8fe';
+	const DARK_BACKGROUND = '#0b1820';
 
 	let { children } = $props();
 
@@ -18,6 +21,18 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
+	<meta
+		name="theme-color"
+		media="(prefers-color-scheme: light)"
+		content={userPrefersMode.current === 'dark' ? DARK_BACKGROUND : LIGHT_BACKGROUND}
+	/>
+	<meta
+		name="theme-color"
+		media="(prefers-color-scheme: dark)"
+		content={userPrefersMode.current === 'light' ? LIGHT_BACKGROUND : DARK_BACKGROUND}
+	/>
 </svelte:head>
+
+<ModeWatcher />
 
 {@render children()}

@@ -41,13 +41,3 @@ export function addRecentTown(town: Town): void {
 		console.error('Failed to save recent town:', e);
 	}
 }
-
-export function clearRecentTowns(): void {
-	if (typeof window === 'undefined') return;
-
-	try {
-		localStorage.removeItem(STORAGE_KEY);
-	} catch (e) {
-		console.error('Failed to clear recent towns:', e);
-	}
-}

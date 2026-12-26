@@ -1,8 +1,7 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  --font-instrument: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
 
   --color-ink: #12303d;
   --color-muted: #48616c;
@@ -70,10 +69,6 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* Set the background on body, because Safari 26+ uses it to tint the browser UI */
-body:has([data-design='new']) {
-  background-color: var(--color-mist);
-}
-
-@utility container {
-  @apply mx-auto max-w-5xl px-4;
+body {
+  @apply bg-mist text-ink;
 }

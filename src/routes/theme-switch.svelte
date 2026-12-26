@@ -35,7 +35,7 @@
 <div
 	role="radiogroup"
 	aria-labelledby="theme-label"
-	class="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 px-3 pb-3 text-[15px]"
+	class="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 px-3 pb-10 text-[15px]"
 >
 	<span id="theme-label" class="text-muted">Tema</span>
 	<div class="flex rounded-[13px] bg-surface p-1">
