@@ -44,7 +44,7 @@
 			<Map {town} />
 		{:else}
 			<div class="flex h-full items-center justify-center rounded-[14px] bg-surface p-6 text-muted">
-				{hasError ? 'La mappa non è disponibile. Ricarica la pagina.' : 'Carico la mappa…'}
+				{hasError ? 'La mappa non è disponibile. Ricarica la pagina.' : 'Caricamento…'}
 			</div>
 		{/if}
 	</div>

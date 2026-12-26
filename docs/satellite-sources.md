@@ -31,15 +31,15 @@ Image service of EUMETSAT, the organisation that operates the Meteosat satellite
 
 - **URL:** `https://view.eumetsat.int/geoserver/wms`
 - **Account:** not needed
-- **Projection:** EPSG:3857, the same as our map
-- **Format:** JPEG or PNG. A WebP request returned an error.
+- **Projection:** EPSG:3857 or EPSG:4326
+- **Format:** JPEG or PNG. A WebP request returned an error. The JPEG quality option has no effect.
 - **CORS:** open
 - **Update:** every 10 min
 - **Delay:** the GeoColour image of 16:50 was not online at 16:59:54 and was online at 17:00:47. The announced time can be older: at 17:50, the latest one was 17:20.
 - **History:** GeoColour is listed from 23 September 2024. We don't need a job to save the images.
 - **Limits:** we found no published request limit and no uptime guarantee
 
-Example, for the full area of our map:
+Example, for the Alps and northern Italy:
 
 ```
 https://view.eumetsat.int/geoserver/wms?service=WMS&version=1.3.0&request=GetMap

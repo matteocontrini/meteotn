@@ -1,21 +1,26 @@
-import { IMAGE_INTERVAL } from '$lib/satellite/images';
+import { AREAS, IMAGE_INTERVAL, type Area } from '$lib/satellite/images';
 import * as logger from '$lib/server/logger';
 import { fetchSatelliteImage } from '$lib/server/satellite';
 import type { RequestHandler } from './$types';
 
 const HOUR = 60 * 60;
-const MAX_AGE = 6 * HOUR;
+const MAX_AGE = 9 * HOUR;
+
+function isArea(value: string): value is Area {
+	return Object.hasOwn(AREAS, value);
+}
 
 export const GET: RequestHandler = async ({ params }) => {
+	const { area } = params;
 	const time = Number(params.time);
 	const age = Date.now() - time;
-	if (time % IMAGE_INTERVAL !== 0 || !(age >= 0 && age < MAX_AGE * 1000)) {
+	if (!isArea(area) || time % IMAGE_INTERVAL !== 0 || !(age >= 0 && age < MAX_AGE * 1000)) {
 		return new Response(null, { status: 404 });
 	}
 
 	let image: Buffer | null;
 	try {
-		image = await fetchSatelliteImage(time);
+		image = await fetchSatelliteImage(area, time);
 	} catch (error) {
 		logger.warn(`Satellite image not available: ${error}`);
 		return new Response(null, { status: 502 });

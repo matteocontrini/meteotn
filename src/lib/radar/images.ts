@@ -1,3 +1,5 @@
+import type { MapImage } from '$lib/map/layer';
+
 const MINUTE = 60 * 1000;
 const HISTORY = 60 * MINUTE;
 
@@ -7,8 +9,7 @@ export const IMAGE_SIZE = 480;
 /** Left, bottom, right and top edges in EPSG:32632 */
 export const IMAGE_BOUNDS = [549487.32, 5031290.2, 789487.32, 5271290.2] as const;
 
-export type RadarImage = {
-	time: number;
+export type RadarImage = MapImage & {
 	/** One value per pixel. See toPixelValue */
 	values: Uint8Array;
 };
@@ -17,7 +18,7 @@ async function fetchImage(time: number): Promise<RadarImage | null> {
 	const response = await fetch(`/radar/${time}`);
 	if (response.status === 404) return null;
 	if (!response.ok) throw new Error(`Radar image not available: ${response.status}`);
-	return { time, values: new Uint8Array(await response.arrayBuffer()) };
+	return { time, isLoaded: true, values: new Uint8Array(await response.arrayBuffer()) };
 }
 
 /**

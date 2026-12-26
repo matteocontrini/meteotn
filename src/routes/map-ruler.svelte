@@ -4,6 +4,8 @@
 	interface Props {
 		/** Times of the images, in order. The ruler stops only there. */
 		stops: number[];
+		/** Stops whose image is still loading */
+		pendingStops: number[];
 		/** Usual time between two images */
 		interval: number;
 		time: number;
@@ -13,7 +15,7 @@
 		ongrab: () => void;
 	}
 
-	let { stops, interval, time = $bindable(), playbackTime, ongrab }: Props = $props();
+	let { stops, pendingStops, interval, time = $bindable(), playbackTime, ongrab }: Props = $props();
 
 	const MINUTE = 60 * 1000;
 	const PIXELS_PER_INTERVAL = 30;
@@ -39,7 +41,8 @@
 			return {
 				tickTime,
 				isMajor: tickTime % (3 * interval) === 0,
-				isStop: stops.includes(tickTime)
+				isStop: stops.includes(tickTime),
+				isPending: pendingStops.includes(tickTime)
 			};
 		})
 	);
@@ -213,12 +216,12 @@
 		onkeydown={handleKeydown}
 	>
 		<div class="track relative h-12" style:--length={`${toPixels(stops[stops.length - 1])}px`}>
-			{#each ticks as { tickTime, isMajor, isStop } (tickTime)}
+			{#each ticks as { tickTime, isMajor, isStop, isPending } (tickTime)}
 				<div
 					class={[
 						'tick absolute top-0 w-0.5 -translate-x-1/2 rounded-full',
 						isMajor ? 'h-6 bg-ink' : 'h-4 bg-[#6f8a96]',
-						isStop ? 'snap-center' : 'opacity-25'
+						{ 'snap-center': isStop, 'opacity-25': !isStop || isPending }
 					]}
 					style:--offset={`${toPixels(tickTime)}px`}
 				></div>
@@ -242,7 +245,13 @@
 	.ruler {
 		container-type: inline-size;
 		scrollbar-width: none;
-		mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+		mask-image: linear-gradient(
+			to right,
+			transparent,
+			black 36px,
+			black calc(100% - 36px),
+			transparent
+		);
 	}
 
 	.ruler::-webkit-scrollbar {

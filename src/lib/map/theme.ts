@@ -52,7 +52,7 @@ function getDarkColors({ id, type }: LayerSpecification): Colors {
 
 /** Colors of the borders and place names that stay above the satellite image */
 function getSatelliteColors(layer: LayerSpecification): Colors {
-	if (layer.id.startsWith('boundary')) return { 'line-color': '#ffd866' };
+	if (layer.id.startsWith('boundary')) return { 'line-color': 'rgb(255 255 255 / 0.6)' };
 	if (layer.type !== 'symbol') return getDarkColors(layer);
 	return { 'text-color': '#ffffff', 'text-halo-color': '#0e1c24' };
 }

@@ -5,7 +5,7 @@ const FALSE_EASTING = 500000;
 const CENTRAL_MERIDIAN = (9 * Math.PI) / 180;
 
 /** Convert EPSG:32632 (UTM zone 32N) to longitude and latitude in radians */
-function utmToRadians(easting: number, northing: number): [number, number] {
+export function utmToRadians(easting: number, northing: number): [number, number] {
 	const e2 = ECCENTRICITY;
 	const e4 = e2 * e2;
 	const e6 = e4 * e2;
