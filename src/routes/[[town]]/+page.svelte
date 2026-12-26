@@ -57,7 +57,7 @@
 				<p class="mt-3 max-w-[46ch] text-[15px] text-muted">
 					I dati meteo sono forniti dalla provincia autonoma di Trento nell'ambito del
 					<a
-						href="https://www.meteotrentino.it/previsioni/bollettino-euregio/"
+						href="https://www.meteotrentino.it/contatti-e-informazioni/bprevisioni-euregio/"
 						class="text-ink underline">progetto Euregio TINIA</a
 					>.
 				</p>
