@@ -1,22 +1,18 @@
-import { fetchForecasts, fetchIcons, fetchTowns, fetchBulletins, type DayData } from '$lib/api';
+import { fetchForecasts, fetchIcons, fetchBulletins, type DayData } from '$lib/api';
 import { createTownSlug } from '$lib/slug';
 import { cached } from '$lib/server/cache';
 import * as logger from '$lib/server/logger';
+import { getTowns } from '$lib/server/towns';
+import { DEFAULT_TOWN_SLUG } from '$lib/site';
 import { error, redirect } from '@sveltejs/kit';
 
 const getIcons = cached('icons', fetchIcons);
-const getTowns = cached('towns', fetchTowns);
 
 const DESIGN_COOKIE = 'design';
 const SUNSHINE_COOKIE = 'sunshine';
 
-export const load = async ({ params, cookies }) => {
-	let { town: slug } = params;
-	if (!slug) {
-		slug = 'trento';
-	}
-
-	slug = createTownSlug(slug);
+export const load = async ({ params, cookies, url }) => {
+	const slug = createTownSlug(params.town || DEFAULT_TOWN_SLUG);
 
 	const [icons, towns] = await Promise.all([getIcons(), getTowns()]);
 
@@ -25,6 +21,10 @@ export const load = async ({ params, cookies }) => {
 	if (!town) {
 		logger.warn(`Town with slug "${slug}" not found.`);
 		error(404);
+	}
+
+	if (params.town && params.town !== slug) {
+		redirect(308, `/${slug}${url.search}`);
 	}
 
 	const [{ daily: forecast, hourly: hourlyForecast }, bulletins] = await Promise.all([

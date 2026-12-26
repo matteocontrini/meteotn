@@ -7,6 +7,7 @@
 	import ThemeSwitch from '../theme-switch.svelte';
 	import TownPage from '../town-page.svelte';
 	import { addRecentTown } from '$lib/recent-towns';
+	import { getCanonicalUrl } from '$lib/site';
 
 	const LIGHT_BACKGROUND = '#f2f8fe';
 	const DARK_BACKGROUND = '#0b1820';
@@ -36,7 +37,8 @@
 </script>
 
 <svelte:head>
-	<title>Meteo {town.name}</title>
+	<title>Meteo {town.name}: previsioni a 5 giorni e radar</title>
+	<link rel="canonical" href={getCanonicalUrl(town.slug)} />
 	<meta name="description" content="Previsioni meteo per {town.name} ({town.elevation} m) per i prossimi 5 giorni." />
 	{#if data.isClassicDesign}
 		<meta name="theme-color" content="#ffffff" />
