@@ -33,8 +33,9 @@ Reference for a possible radar and rain forecast map on meteo.tn.it. All sources
 The map on the [Meteotrentino homepage](https://www.meteotrentino.it/) loads these files.
 
 - **URL:** `https://www.meteotrentino.it/radar/{minute}.tif`, where `minute` is 0, 5, 10 … 55
-- **History:** only the last hour. Each file is overwritten one hour later. Read the time from the `Last-Modified` header.
-- **Update:** every 5 min. A file was available less than 3 min after its time.
+- **History:** only the last hour. Each file is overwritten one hour later. The `Last-Modified` header tells which hour a file belongs to.
+- **Update:** every 5 min
+- **Delay:** a file is online a few seconds after its time. The observation may be older. See [Possible 15 min offset](#possible-15-min-offset).
 - **Format:** GeoTIFF, 480×480 px, 500 m, EPSG:32632, 1 byte per pixel, 233 kB
 - **Bounds (EPSG:32632):** left 549487, bottom 5031290, right 789487, top 5271290
 - **CORS:** open on GET requests. A HEAD request doesn't return the header.
@@ -48,8 +49,20 @@ dBZ = value / 2 - 22
 
 This formula is not documented. It comes from the colour palette in the file, which matches the dBZ legend in the Meteotrentino videos at 15, 20, 25, 30 and 35 dBZ.
 
+#### Possible 15 min offset
+
+**Not confirmed.** The observation may be 15 min older than the time of the file. Ask Meteotrentino before we rely on this. The site uses the time of the file, like the map on the Meteotrentino homepage.
+
+The hints, from images of 25 December 2026:
+
+- **Publication:** two files were online 0 and 10 seconds after their time (measured on 26 December). This seems too fast for a new radar scan.
+- **Meteotrentino video:** each frame has its time printed on it. The files of 10:50 and 11:10 match the frames of 10:35 and 10:55.
+- **DPC (`VMI`), which uses the same Monte Macaion radar:** 11 of 12 files match the DPC image of 15 min before. The other one was a repeated image.
+- **MeteoSwiss:** the western part of the image matches the MeteoSwiss image of 10 min before. MeteoSwiss may use the end of the scan as its time, and the others the start.
+
 **Limits**
 
+- Sometimes a file is an exact copy of the previous one.
 - The videos show the _maximum_ reflectivity in the column of air, and the GeoTIFF is probably the same product. It can show rain that evaporates before it reaches the ground.
 - A conversion to mm/h is only an estimate.
 
