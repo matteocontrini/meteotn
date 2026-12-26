@@ -1,74 +1,74 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
 
-  --color-ink: #12303d;
-  --color-muted: #48616c;
-  --color-mist: #f2f8fe;
-  --color-hairline: #d3dfe4;
-  --color-rain: #1b66a8;
-  --color-rain-active: #0c3f6e;
-  --color-rain-label: #1b66a8;
-  --color-temperature: #d3520f;
+	--color-ink: #12303d;
+	--color-muted: #48616c;
+	--color-mist: #f2f8fe;
+	--color-hairline: #d3dfe4;
+	--color-rain: #1b66a8;
+	--color-rain-active: #0c3f6e;
+	--color-rain-label: #1b66a8;
+	--color-temperature: #d3520f;
 
-  --color-surface: #ffffff;
-  --color-raised: #ffffff;
-  --color-current-hour: #f1f4f6;
-  --color-on-ink: #ffffff;
-  --color-row-line: #c3d2da;
-  --color-day-line: #b0c7da;
-  --color-grid: #d3e2ef;
-  --color-grid-zero: #a2bcd1;
-  --color-switch-off: #9fb4c4;
-  --color-drop-empty: #d3dee8;
-  --color-map: #f2f3f0;
-  --color-sunshine: #ffc800;
-  --color-sunshine-cell: #f8c73c;
-  --color-gust: #f1ecf9;
-  --color-gust-40: #ddd0f0;
-  --color-on-gust-40: #12303d;
-  --color-gust-60: #b79adf;
-  --color-on-gust-60: #12303d;
-  --color-gust-80: #6b3fa0;
-  --color-on-gust-80: #ffffff;
+	--color-surface: #ffffff;
+	--color-raised: #ffffff;
+	--color-current-hour: #f1f4f6;
+	--color-on-ink: #ffffff;
+	--color-row-line: #c3d2da;
+	--color-day-line: #b0c7da;
+	--color-grid: #d3e2ef;
+	--color-grid-zero: #a2bcd1;
+	--color-switch-off: #9fb4c4;
+	--color-drop-empty: #d3dee8;
+	--color-map: #f2f3f0;
+	--color-sunshine: #ffc800;
+	--color-sunshine-cell: #f8c73c;
+	--color-gust: #f1ecf9;
+	--color-gust-40: #ddd0f0;
+	--color-on-gust-40: #12303d;
+	--color-gust-60: #b79adf;
+	--color-on-gust-60: #12303d;
+	--color-gust-80: #6b3fa0;
+	--color-on-gust-80: #ffffff;
 }
 
 .dark {
-  --color-ink: #e3edf1;
-  --color-muted: #9fb4bf;
-  --color-mist: #0b1820;
-  --color-hairline: #2c444f;
-  --color-rain: #4a9bdd;
-  --color-rain-active: #9ad0f7;
-  --color-rain-label: #6db3ea;
-  --color-temperature: #f07a3a;
+	--color-ink: #e3edf1;
+	--color-muted: #9fb4bf;
+	--color-mist: #0b1820;
+	--color-hairline: #2c444f;
+	--color-rain: #4a9bdd;
+	--color-rain-active: #9ad0f7;
+	--color-rain-label: #6db3ea;
+	--color-temperature: #f07a3a;
 
-  --color-surface: #152731;
-  --color-raised: #1e3641;
-  --color-current-hour: #203742;
-  --color-on-ink: #0b1820;
-  --color-row-line: #314a56;
-  --color-day-line: #2c4552;
-  --color-grid: #263c47;
-  --color-grid-zero: #4b6674;
-  --color-switch-off: #4b6674;
-  --color-drop-empty: #34505d;
-  --color-map: #16282f;
-  --color-sunshine: rgb(255 168 32 / 0.54);
-  --color-sunshine-cell: #7e5f25;
-  --color-gust: #25263f;
-  --color-gust-40: #43366b;
-  --color-on-gust-40: #efe8fb;
-  --color-gust-60: #7650ae;
-  --color-on-gust-60: #ffffff;
-  --color-gust-80: #d2bdf5;
-  --color-on-gust-80: #12303d;
+	--color-surface: #152731;
+	--color-raised: #1e3641;
+	--color-current-hour: #203742;
+	--color-on-ink: #0b1820;
+	--color-row-line: #314a56;
+	--color-day-line: #2c4552;
+	--color-grid: #263c47;
+	--color-grid-zero: #4b6674;
+	--color-switch-off: #4b6674;
+	--color-drop-empty: #34505d;
+	--color-map: #16282f;
+	--color-sunshine: rgb(255 168 32 / 0.54);
+	--color-sunshine-cell: #7e5f25;
+	--color-gust: #25263f;
+	--color-gust-40: #43366b;
+	--color-on-gust-40: #efe8fb;
+	--color-gust-60: #7650ae;
+	--color-on-gust-60: #ffffff;
+	--color-gust-80: #d2bdf5;
+	--color-on-gust-80: #12303d;
 }
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* Set the background on body, because Safari 26+ uses it to tint the browser UI */
 body {
-  @apply bg-mist text-ink;
+	@apply bg-mist text-ink;
 }
