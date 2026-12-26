@@ -2,9 +2,9 @@
 	import { afterNavigate, invalidateAll } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import DayDetail from '../day-detail.svelte';
+	import PageFooter from '../page-footer.svelte';
 	import RadarSection from '../radar-section.svelte';
 	import SeoHead from '../seo-head.svelte';
-	import ThemeSwitch from '../theme-switch.svelte';
 	import TownSearch from '../town-search.svelte';
 	import WeekChart from '../week-chart.svelte';
 	import { addRecentTown } from '$lib/recent-towns';
@@ -50,18 +50,11 @@
 		<RadarSection {town} />
 
 		<section class="mt-8 flex flex-wrap items-start gap-5 px-2 md:mt-10 md:px-0">
-			<div class="flex-[1_1_300px]">
-				<h2 class="text-[22px] leading-tight font-semibold tracking-tight md:text-[26px]">
-					Previsione precipitazioni
-				</h2>
-				<p class="mt-3 max-w-[46ch] text-[15px] text-muted">
-					I dati meteo sono forniti dalla provincia autonoma di Trento nell'ambito del
-					<a
-						href="https://www.meteotrentino.it/contatti-e-informazioni/bprevisioni-euregio/"
-						class="text-ink underline">progetto Euregio TINIA</a
-					>.
-				</p>
-			</div>
+			<h2
+				class="flex-[1_1_300px] text-[22px] leading-tight font-semibold tracking-tight md:text-[26px]"
+			>
+				Previsione precipitazioni
+			</h2>
 			<iframe
 				src="https://meteo.report/model_widget/?mode=l"
 				title="Previsione precipitazioni"
@@ -69,6 +62,6 @@
 			></iframe>
 		</section>
 	</main>
-</div>
 
-<ThemeSwitch />
+	<PageFooter />
+</div>

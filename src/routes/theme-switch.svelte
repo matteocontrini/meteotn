@@ -3,17 +3,18 @@
 </script>
 
 {#snippet option(value: 'system' | 'light' | 'dark', label: string, iconPath: string)}
-	<label class="relative cursor-pointer">
+	<label title={label} class="relative cursor-pointer">
 		<input
 			type="radio"
 			name="theme"
 			{value}
+			aria-label={label}
 			checked={userPrefersMode.current === value}
 			onchange={() => setMode(value)}
 			class="peer absolute inset-0 cursor-pointer opacity-0"
 		/>
 		<span
-			class="flex h-11 items-center gap-[7px] rounded-[9px] px-3.5 font-semibold text-muted peer-checked:bg-ink peer-checked:text-on-ink peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-rain"
+			class="flex size-11 items-center justify-center rounded-[10px] text-muted peer-checked:bg-ink peer-checked:text-on-ink peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-rain"
 		>
 			<svg
 				aria-hidden="true"
@@ -23,22 +24,17 @@
 				stroke-width="1.8"
 				stroke-linecap="round"
 				stroke-linejoin="round"
-				class="size-[18px] shrink-0"
+				class="size-[18px]"
 			>
 				<path d={iconPath} />
 			</svg>
-			{label}
 		</span>
 	</label>
 {/snippet}
 
-<div
-	role="radiogroup"
-	aria-labelledby="theme-label"
-	class="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 px-3 pb-10 text-[15px]"
->
+<div role="radiogroup" aria-labelledby="theme-label" class="flex items-center gap-2.5 text-[15px]">
 	<span id="theme-label" class="text-muted">Tema</span>
-	<div class="flex rounded-[13px] bg-surface p-1">
+	<div class="flex rounded-[10px] bg-surface">
 		{@render option(
 			'system',
 			'Automatico',
