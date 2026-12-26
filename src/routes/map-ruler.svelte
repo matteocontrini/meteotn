@@ -4,6 +4,8 @@
 	interface Props {
 		/** Times of the images, in order. The ruler stops only there. */
 		stops: number[];
+		/** Usual time between two images */
+		interval: number;
 		time: number;
 		/** Exact time during the animation, between two images */
 		playbackTime: number | null;
@@ -11,10 +13,10 @@
 		ongrab: () => void;
 	}
 
-	let { stops, time = $bindable(), playbackTime, ongrab }: Props = $props();
+	let { stops, interval, time = $bindable(), playbackTime, ongrab }: Props = $props();
 
 	const MINUTE = 60 * 1000;
-	const PIXELS_PER_MINUTE = 6;
+	const PIXELS_PER_INTERVAL = 30;
 	/** Vertical wheel distance for each stop */
 	const WHEEL_STEP = 30;
 	const DRAG_GLIDE = 325;
@@ -32,11 +34,11 @@
 	let start = $derived(stops[0]);
 	let minutes = $derived(Math.round((stops[stops.length - 1] - start) / MINUTE));
 	let ticks = $derived(
-		Array.from({ length: minutes / 5 + 1 }, (_, index) => {
-			const tickTime = start + index * 5 * MINUTE;
+		Array.from({ length: (minutes * MINUTE) / interval + 1 }, (_, index) => {
+			const tickTime = start + index * interval;
 			return {
 				tickTime,
-				isMajor: new Date(tickTime).getUTCMinutes() % 15 === 0,
+				isMajor: tickTime % (3 * interval) === 0,
 				isStop: stops.includes(tickTime)
 			};
 		})
@@ -63,7 +65,7 @@
 	}
 
 	function toPixels(value: number): number {
-		return ((value - start) / MINUTE) * PIXELS_PER_MINUTE;
+		return ((value - start) / interval) * PIXELS_PER_INTERVAL;
 	}
 
 	function getNearestStop(left: number): number {
@@ -91,7 +93,7 @@
 
 	function handleWheel(event: WheelEvent) {
 		// Trackpads already scroll sideways
-		if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) {
+		if (event.deltaX !== 0 && Math.abs(event.deltaX) >= Math.abs(event.deltaY)) {
 			grab();
 			return;
 		}
@@ -165,6 +167,8 @@
 		ongrab();
 		const index = stops.indexOf(time) + steps;
 		time = stops[Math.max(0, Math.min(stops.length - 1, index))];
+		// At the ends the time doesn't change, so continue the movement that release() stopped
+		glideTo(toPixels(time), STEP_GLIDE);
 	}
 
 	function handleKeydown(event: KeyboardEvent) {
@@ -191,7 +195,7 @@
 		bind:this={scroller}
 		role="slider"
 		tabindex="0"
-		aria-label="Ora dell'immagine radar"
+		aria-label="Ora dell'immagine"
 		aria-valuemin={0}
 		aria-valuemax={minutes}
 		aria-valuenow={Math.round((time - start) / MINUTE)}
@@ -208,7 +212,7 @@
 		onpointercancel={handlePointerUp}
 		onkeydown={handleKeydown}
 	>
-		<div class="track relative h-12" style:--length={`${minutes * PIXELS_PER_MINUTE}px`}>
+		<div class="track relative h-12" style:--length={`${toPixels(stops[stops.length - 1])}px`}>
 			{#each ticks as { tickTime, isMajor, isStop } (tickTime)}
 				<div
 					class={[

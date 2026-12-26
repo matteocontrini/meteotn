@@ -3,6 +3,8 @@ import type { LayerSpecification, Map } from 'maplibre-gl';
 type PaintProperty = Parameters<Map['setPaintProperty']>[1];
 type Colors = Partial<Record<PaintProperty, string>>;
 
+export type MapTheme = 'light' | 'dark' | 'satellite';
+
 const LAND = '#16282f';
 const LAND_DETAIL = '#1d333c';
 const FILLS: Record<string, string> = {
@@ -48,13 +50,21 @@ function getDarkColors({ id, type }: LayerSpecification): Colors {
 	}
 }
 
+/** Colors of the borders and place names that stay above the satellite image */
+function getSatelliteColors(layer: LayerSpecification): Colors {
+	if (layer.id.startsWith('boundary')) return { 'line-color': '#ffd866' };
+	if (layer.type !== 'symbol') return getDarkColors(layer);
+	return { 'text-color': '#ffffff', 'text-halo-color': '#0e1c24' };
+}
+
 /** Replace the colors of the OpenFreeMap Positron style, or restore them from `lightLayers` */
-export function setMapTheme(map: Map, lightLayers: LayerSpecification[], isDark: boolean) {
+export function setMapTheme(map: Map, lightLayers: LayerSpecification[], theme: MapTheme) {
+	const getColors = theme === 'satellite' ? getSatelliteColors : getDarkColors;
 	for (const layer of lightLayers) {
 		const lightColors = (layer.paint ?? {}) as Colors;
-		const darkColors = Object.entries(getDarkColors(layer)) as [PaintProperty, string][];
-		for (const [property, color] of darkColors) {
-			map.setPaintProperty(layer.id, property, isDark ? color : lightColors[property]);
+		const colors = Object.entries(getColors(layer)) as [PaintProperty, string][];
+		for (const [property, color] of colors) {
+			map.setPaintProperty(layer.id, property, theme === 'light' ? lightColors[property] : color);
 		}
 	}
 }

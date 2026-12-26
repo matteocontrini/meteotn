@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import DayDetail from '../day-detail.svelte';
 	import PageFooter from '../page-footer.svelte';
-	import RadarSection from '../radar-section.svelte';
+	import MapSection from '../map-section.svelte';
 	import SeoHead from '../seo-head.svelte';
 	import TownSearch from '../town-search.svelte';
 	import WeekChart from '../week-chart.svelte';
@@ -47,7 +47,10 @@
 			<DayDetail {days} {icons} {selectedDayIndex} />
 		</div>
 
-		<RadarSection {town} />
+		<div class="mt-8 grid gap-8 md:mt-10 lg:grid-cols-2 lg:gap-5">
+			<MapSection title="Radar" {town} load={() => import('../radar-map.svelte')} />
+			<MapSection title="Satellite" {town} load={() => import('../satellite-map.svelte')} />
+		</div>
 
 		<section class="mt-8 flex flex-wrap items-start gap-5 px-2 md:mt-10 md:px-0">
 			<h2

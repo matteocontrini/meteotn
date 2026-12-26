@@ -1,3 +1,4 @@
+import type { ImageLayer } from '$lib/map/layer';
 import type { CustomLayerInterface, CustomRenderMethodInput, Map } from 'maplibre-gl';
 import { createColorTable, MIN_DBZ, toPixelValue } from './colors';
 import { IMAGE_BOUNDS, IMAGE_SIZE, type RadarImage } from './images';
@@ -49,7 +50,7 @@ function compile(gl: WebGL2RenderingContext, type: number, source: string): WebG
 }
 
 /** Map layer that draws the original pixels of one radar image */
-export class RadarLayer implements CustomLayerInterface {
+export class RadarLayer implements CustomLayerInterface, ImageLayer<RadarImage> {
 	readonly id = 'radar';
 	readonly type = 'custom';
 	readonly renderingMode = '2d';
@@ -67,6 +68,10 @@ export class RadarLayer implements CustomLayerInterface {
 	private mustUploadColors = false;
 	private index = 0;
 
+	addTo(map: Map, beforeId: string) {
+		map.addLayer(this, beforeId);
+	}
+
 	setImages(images: RadarImage[]) {
 		this.images = images;
 		this.mustUpload = true;
@@ -79,7 +84,6 @@ export class RadarLayer implements CustomLayerInterface {
 		this.map?.triggerRepaint();
 	}
 
-	/** Select the image to show */
 	setIndex(index: number) {
 		this.index = index;
 		this.map?.triggerRepaint();

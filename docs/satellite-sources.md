@@ -10,7 +10,7 @@ For radar and forecasts, see [Radar and nowcasting data sources](radar-and-nowca
 
 | Source                                               | Data we get                      | Update  | Licence                           | Useful for us                 |
 | ---------------------------------------------------- | -------------------------------- | ------- | --------------------------------- | ----------------------------- |
-| [EUMETView, MTG](#eumetview)                         | Images, 0.5–1 km                 | 10 min  | CC BY 4.0, [to confirm](#licence) | **Yes**                       |
+| [EUMETView, MTG](#eumetview)                         | Images, 0.5–1 km                 | 10 min  | [CC BY 4.0](#licence)             | **Yes**                       |
 | [EUMETView, MSG rapid scan](#other-eumetview-layers) | Images, coarser                  | 5 min   | Same as above                     | No                            |
 | [Meteotrentino videos](#meteotrentino-videos)        | MP4 video                        | ~10 min | Not found                         | No, use the original          |
 | [DWD cloud top height](#dwd-cloud-top-height)        | Values, about 3 km               | 10 min  | CC BY 4.0                         | Only for a custom cloud layer |
@@ -35,7 +35,7 @@ Image service of EUMETSAT, the organisation that operates the Meteosat satellite
 - **Format:** JPEG or PNG. A WebP request returned an error.
 - **CORS:** open
 - **Update:** every 10 min
-- **Delay:** the GeoColour image of 16:50 was not online at 16:59:54 and was online at 17:00:47. This is only one sample.
+- **Delay:** the GeoColour image of 16:50 was not online at 16:59:54 and was online at 17:00:47. The announced time can be older: at 17:50, the latest one was 17:20.
 - **History:** GeoColour is listed from 23 September 2024. We don't need a job to save the images.
 - **Limits:** we found no published request limit and no uptime guarantee
 
@@ -77,22 +77,28 @@ A request for a time that is not available can return:
 
 - **Error 502** (GeoColour, visible)
 - **Status 200 with an XML error** (infrared). Check the `Content-Type` header.
-- **Status 200 with the previous image.** This happened once: the infrared request for 16:50 returned the image of 16:40. Shortly after, the correct image was online.
+- **Status 200 with the previous image.** This happened with infrared (16:50 returned the image of 16:40) and with GeoColour (17:30 returned the image of 17:20).
 
-The images have a 7-day cache header. Compare each new image with the previous one before we cache it.
+**Never request an image before EUMETView announces it.** EUMETView builds the map tiles on the first request and stores them. If a request is too early, it stores a copy of the previous image. All later requests at that zoom level then get the copy. This happened with GeoColour for 17:30 on 26 December: we requested it at 17:40:13, and at 17:48 it was still a copy.
+
+The time of the latest image is in the `default` attribute of the `time` dimension (6.5 kB, cached for about 2 min):
+
+```
+https://view.eumetsat.int/geoserver/mtg_fd/rgb_geocolour/ows?service=WMS&version=1.3.0&request=GetCapabilities
+```
 
 We found no gaps and no repeated images in the 12 hours before 16:50, for GeoColour and infrared.
 
 ### Licence
 
-Two EUMETSAT documents say different things:
+**CC BY 4.0**, for any use, also commercial:
 
-- **[Data Policy](https://www-cdn.eumetsat.int/files/2026-01/45173%20-%20Data_Policy.pdf)** (amended 25 November 2025): "Advanced Image Products" are Core data (article 4), under CC BY 4.0 (article 5). The definition includes RGB images and single channels in Web Map Services.
-- **[Website terms of use](https://www.eumetsat.int/node/110)** (17 January 2023): content is for personal and non-commercial use, "unless otherwise noted".
+- The [Data Policy](https://www-cdn.eumetsat.int/files/2026-01/45173%20-%20Data_Policy.pdf) (amended 25 November 2025) lists "Advanced Image Products" as Core data (article 4). The definition includes RGB images and single channels in Web Map Services.
+- The [licensing guide](https://user.eumetsat.int/resources/user-guides/data-registration-and-licensing) (4 November 2026) confirms that Core data is free under CC BY 4.0.
 
-The Data Policy is newer and more specific, so it probably applies. Ask EUMETSAT to confirm.
+Required credit: "EUMETSAT Meteosat data 2026". Update the year. Add "Contains modified" at the start only if we change the images.
 
-Required credit (article 6): "Contains modified EUMETSAT Meteosat data 2026". Update the year.
+The paid licence for service providers and broadcasters (EUR 8,000 per year) is for level 1 data less than 1 hour old, not for these images.
 
 ## Other sources
 
@@ -147,6 +153,5 @@ Use it only if we want to draw the clouds ourselves. The detail is much lower th
 
 ## Open questions
 
-- Does EUMETSAT confirm CC BY 4.0 for the EUMETView images?
 - Does EUMETSAT have a request limit for EUMETView?
 - How long is the usual delay? Measure it for one or two days.
