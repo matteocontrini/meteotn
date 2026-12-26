@@ -1,5 +1,5 @@
 import { createTownSlug } from '$lib/slug';
-import { parseISO } from 'date-fns';
+import { parseISO } from 'date-fns/parseISO';
 import { tz } from '@date-fns/tz';
 
 const trentinoVenueId = 'fba93146-7192-4190-adab-605435fdeea1';
