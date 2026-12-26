@@ -57,6 +57,7 @@ export type IconMappings = Record<string, { day: string; night: string; name: st
 export async function fetchIcons() {
 	const url = 'https://manager.meteo.report/api/sky_conditions/';
 	const res = await fetch(url);
+	if (!res.ok) throw new Error(`${url} returned ${res.status}`);
 	const data = await res.json();
 	// Convert array to Record with icon IDs as keys
 	return data.reduce((acc: IconMappings, curr: ApiIconEntry) => {
@@ -212,43 +213,30 @@ export type Town = {
 	elevation: number;
 	latitude: number;
 	longitude: number;
-	nearbyStations: NearbyVenue[];
 	nearbyTowns: NearbyVenue[];
-	nearbyWebcams: NearbyVenue[];
 };
 
 export async function fetchTowns() {
 	// Filter in the API, because the full list takes about 10 seconds
 	const url = `https://manager.meteo.report/api/venues/?id_region=${trentinoVenueId}&id_venue_type=2`;
 	const res = await fetch(url);
+	if (!res.ok) throw new Error(`${url} returned ${res.status}`);
 	const data = await res.json();
-	return data
-		.filter(
-			(entry: ApiVenueEntry) => entry.id_venue_type === '2' && entry.id_region === trentinoVenueId
-		)
-		.map(
-			(entry: ApiVenueEntry) =>
-				({
-					id: entry.id,
-					name: entry.name_ita,
-					elevation: entry.elevation,
-					latitude: entry.lat,
-					longitude: entry.lon,
-					slug: createTownSlug(entry.name_ita),
-					nearbyStations: Object.entries(entry.neighbors.stations).map(([id, distance]) => ({
-						id,
-						distance
-					})),
-					nearbyTowns: Object.entries(entry.neighbors.towns).map(([id, distance]) => ({
-						id,
-						distance
-					})),
-					nearbyWebcams: Object.entries(entry.neighbors.webcams).map(([id, distance]) => ({
-						id,
-						distance
-					}))
-				}) as Town
-		) as Town[];
+	return data.map(
+		(entry: ApiVenueEntry) =>
+			({
+				id: entry.id,
+				name: entry.name_ita,
+				elevation: entry.elevation,
+				latitude: entry.lat,
+				longitude: entry.lon,
+				slug: createTownSlug(entry.name_ita),
+				nearbyTowns: Object.entries(entry.neighbors.towns).map(([id, distance]) => ({
+					id,
+					distance
+				}))
+			}) as Town
+	) as Town[];
 }
 
 type ApiBulletinEntry = {

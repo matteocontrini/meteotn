@@ -1,18 +1,11 @@
-import {
-	fetchForecasts,
-	fetchIcons,
-	type IconMappings,
-	fetchTowns,
-	type Town,
-	fetchBulletins,
-	type DayData
-} from '$lib/api';
+import { fetchForecasts, fetchIcons, fetchTowns, fetchBulletins, type DayData } from '$lib/api';
 import { createTownSlug } from '$lib/slug';
+import { cached } from '$lib/server/cache';
 import * as logger from '$lib/server/logger';
 import { error, redirect } from '@sveltejs/kit';
 
-let iconsCache: IconMappings | null = null;
-let townsCache: Town[] | null = null;
+const getIcons = cached('icons', fetchIcons);
+const getTowns = cached('towns', fetchTowns);
 
 const DESIGN_COOKIE = 'design';
 const SUNSHINE_COOKIE = 'sunshine';
@@ -25,12 +18,7 @@ export const load = async ({ params, cookies }) => {
 
 	slug = createTownSlug(slug);
 
-	const [icons, towns] = await Promise.all([
-		iconsCache ?? fetchIcons(),
-		townsCache ?? fetchTowns()
-	]);
-	iconsCache = icons;
-	townsCache = towns;
+	const [icons, towns] = await Promise.all([getIcons(), getTowns()]);
 
 	const town = towns.find((town) => town.slug === slug);
 
