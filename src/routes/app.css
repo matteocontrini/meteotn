@@ -15,6 +15,11 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Set the background on body, because Safari 26+ uses it to tint the browser UI */
+body:has([data-design='new']) {
+  background-color: var(--color-mist);
+}
+
 @utility container {
   @apply mx-auto max-w-5xl px-4;
 }

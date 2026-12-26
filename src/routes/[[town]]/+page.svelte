@@ -40,7 +40,7 @@
 	<ClassicPage {town} {towns} {icons} {days} bind:selectedDayIndex />
 	<DesignSwitch design="new" />
 {:else}
-	<div class="bg-mist font-instrument text-ink">
+	<div data-design="new" class="font-instrument text-ink">
 		<TownPage
 			{town}
 			{towns}
