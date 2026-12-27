@@ -1,12 +1,13 @@
 <script lang="ts">
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { getDateKey } from '$lib/forecast';
 	import { addRecentTown } from '$lib/recent-towns';
 	import { startRefresh } from '$lib/refresh';
+	import { DAY_PARAMETER } from '$lib/town-path';
 	import { SITE_NAME } from '$lib/site';
-	import { onMount, untrack } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import DayDetail from '../day-detail.svelte';
 	import PageFooter from '../page-footer.svelte';
 	import MapSection from '../map-section.svelte';
@@ -19,13 +20,22 @@
 
 	let selectedDayIndex = $state(untrack(getInitialDayIndex));
 
-	afterNavigate(() => addRecentTown(town.slug));
+	afterNavigate(async () => {
+		addRecentTown(town.slug);
+
+		if (page.url.searchParams.has(DAY_PARAMETER)) {
+			// The router is not ready yet when this is the first page
+			await tick();
+			// Remove the day, because the URL doesn't follow the selected day
+			replaceState(resolve('/[town]', { town: town.slug }), page.state);
+		}
+	});
 
 	onMount(startRefresh);
 
 	/** Find the day in the URL. The homepage links to a day of the forecast. */
 	function getInitialDayIndex(): number {
-		const date = page.url.searchParams.get('giorno');
+		const date = page.url.searchParams.get(DAY_PARAMETER);
 		return Math.max(
 			0,
 			days.findIndex((day) => getDateKey(day.date) === date)
