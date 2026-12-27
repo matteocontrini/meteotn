@@ -3,7 +3,6 @@
 	import './app.css';
 	import { afterNavigate } from '$app/navigation';
 	import { ModeWatcher, userPrefersMode } from 'mode-watcher';
-	import favicon from '$lib/assets/favicon.svg';
 
 	const LIGHT_BACKGROUND = '#f2f8fe';
 	const DARK_BACKGROUND = '#0b1820';
@@ -20,7 +19,9 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
+	<link rel="icon" href="/favicon.ico" sizes="32x32" />
+	<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+	<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 	<meta
 		name="theme-color"
 		media="(prefers-color-scheme: light)"

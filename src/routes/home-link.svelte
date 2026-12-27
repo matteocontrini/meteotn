@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { SITE_NAME } from '$lib/site';
+	import Logo from './logo.svelte';
 </script>
 
 <a
 	href={resolve('/')}
-	class="-mt-2 flex min-h-9 w-fit items-center gap-1.5 text-[15px] font-semibold text-muted hover:text-rain md:text-base"
+	class="-mt-2 flex min-h-9 w-fit items-center gap-1.5 text-muted hover:text-rain"
 >
 	<svg
 		aria-hidden="true"
@@ -19,5 +19,5 @@
 	>
 		<path d="M13 8H3m4.5-4.5L3 8l4.5 4.5" />
 	</svg>
-	{SITE_NAME}
+	<Logo class="h-[13px]" />
 </a>

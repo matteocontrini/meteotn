@@ -2,10 +2,10 @@
 	import { invalidateAll } from '$app/navigation';
 	import { addRecentTown, importStoredTowns } from '$lib/recent-towns';
 	import { startRefresh } from '$lib/refresh';
-	import { SITE_NAME } from '$lib/site';
 	import { onMount } from 'svelte';
 	import AlertBanner from './alert-banner.svelte';
 	import AlertStatus from './alert-status.svelte';
+	import Logo from './logo.svelte';
 	import MapSection from './map-section.svelte';
 	import PageFooter from './page-footer.svelte';
 	import ProvinceForecast from './province-forecast.svelte';
@@ -41,9 +41,7 @@
 
 <div class="mx-auto max-w-[1248px] px-3 pt-5 pb-8 md:px-6 md:pt-9">
 	<header class="flex items-center justify-between gap-5 px-1 md:px-0">
-		<h1 class="text-[26px] leading-[1.1] font-semibold tracking-tight md:text-[34px]">
-			{SITE_NAME}
-		</h1>
+		<h1><Logo class="h-5 md:h-[26px]" /></h1>
 		<TownSearch {town} {towns} />
 	</header>
 

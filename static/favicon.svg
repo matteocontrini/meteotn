@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+	<style>
+		.temperature { fill: #d3520f }
+		.rain { fill: #1b66a8 }
+		@media (prefers-color-scheme: dark) {
+			.temperature { fill: #f07a3a }
+			.rain { fill: #6db3ea }
+		}
+	</style>
+	<circle class="temperature" cx="15.5" cy="37.5" r="14" />
+	<path class="rain" d="M48 12.3C44 19.9 33.5 27.1 33.5 37a14.5 14.5 0 0 0 29 0C62.5 27.1 52 19.9 48 12.3Z" />
+</svg>
