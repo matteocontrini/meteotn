@@ -63,17 +63,5 @@
 		</div>
 	</main>
 
-	<PageFooter>
-		<p>
-			Temperature misurate: <a
-				href="https://archivio.meteotrentino.it/share/"
-				class="text-ink underline underline-offset-2 hover:text-rain"
-				>Meteotrentino, Archivio Dati</a
-			>. Rilievo: dati Copernicus EU-DEM finanziati dall'Unione europea, confini
-			<a
-				href="https://www.istat.it/note-legali/"
-				class="text-ink underline underline-offset-2 hover:text-rain">ISTAT</a
-			> modificati.
-		</p>
-	</PageFooter>
+	<PageFooter />
 </div>

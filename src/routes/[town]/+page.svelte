@@ -6,9 +6,9 @@
 	import { addRecentTown } from '$lib/recent-towns';
 	import { startRefresh } from '$lib/refresh';
 	import { DAY_PARAMETER } from '$lib/town-path';
-	import { SITE_NAME } from '$lib/site';
 	import { onMount, tick, untrack } from 'svelte';
 	import DayDetail from '../day-detail.svelte';
+	import HomeLink from '../home-link.svelte';
 	import PageFooter from '../page-footer.svelte';
 	import MapSection from '../map-section.svelte';
 	import SeoHead from '../seo-head.svelte';
@@ -48,24 +48,7 @@
 <div class="mx-auto max-w-[1248px] px-3 pt-5 pb-8 md:px-6 md:pt-9">
 	<header class="flex items-center justify-between gap-5 px-1 md:px-0">
 		<div>
-			<a
-				href={resolve('/')}
-				class="-mt-2 flex min-h-9 w-fit items-center gap-1.5 text-[15px] font-semibold text-muted hover:text-rain md:text-base"
-			>
-				<svg
-					aria-hidden="true"
-					viewBox="0 0 16 16"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					class="size-4 shrink-0"
-				>
-					<path d="M13 8H3m4.5-4.5L3 8l4.5 4.5" />
-				</svg>
-				{SITE_NAME}
-			</a>
+			<HomeLink />
 			<div class="flex flex-wrap items-baseline gap-x-2.5 md:gap-x-3.5">
 				<h1 class="text-[34px] leading-[1.1] font-semibold tracking-tight md:text-[46px]">
 					{town.name}
