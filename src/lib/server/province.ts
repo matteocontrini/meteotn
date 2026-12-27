@@ -48,7 +48,6 @@ export type ProvinceDay = {
 	places: MapPlace[];
 	warmest: Extreme;
 	coldest: Extreme;
-	windiest: Extreme;
 	/** Freezing level in Trento */
 	freezingLevel: number | null;
 };
@@ -71,7 +70,7 @@ export function getProvinceDay(
 	if (entries.length === 0) return null;
 
 	const getExtreme = (
-		key: 'temperatureMaximum' | 'temperatureMinimum' | 'windGust',
+		key: 'temperatureMaximum' | 'temperatureMinimum',
 		select: (...values: number[]) => number
 	): Extreme => {
 		const value = select(...entries.map((entry) => entry.forecast[key]));
@@ -99,7 +98,6 @@ export function getProvinceDay(
 		}),
 		warmest: getExtreme('temperatureMaximum', Math.max),
 		coldest: getExtreme('temperatureMinimum', Math.min),
-		windiest: getExtreme('windGust', Math.max),
 		freezingLevel:
 			entries.find(({ town }) => town.slug === DEFAULT_TOWN_SLUG)?.forecast.freezingLevel ?? null
 	};

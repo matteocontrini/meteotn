@@ -184,7 +184,6 @@ export type TownForecast = {
 	skyCondition: string;
 	temperatureMinimum: number;
 	temperatureMaximum: number;
-	windGust: number;
 	freezingLevel: number;
 };
 
@@ -215,7 +214,6 @@ export async function fetchProvinceForecasts(townIds: string[]): Promise<Provinc
 					skyCondition: entry.sky_condition.toLowerCase(),
 					temperatureMinimum: entry.temperature_minimum,
 					temperatureMaximum: entry.temperature_maximum,
-					windGust: entry.wind_gust,
 					freezingLevel: entry.freezing_level
 				};
 			}

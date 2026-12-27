@@ -30,19 +30,14 @@
 		province
 			? [
 					{
-						label: 'Più caldo',
+						label: 'Massima prevista',
 						place: formatTowns(province.warmest.towns),
 						value: formatTemperature(province.warmest.value)
 					},
 					{
-						label: 'Più freddo',
+						label: 'Minima prevista',
 						place: formatTowns(province.coldest.towns),
 						value: formatTemperature(province.coldest.value)
-					},
-					{
-						label: 'Più vento',
-						place: formatTowns(province.windiest.towns),
-						value: `${Math.round(province.windiest.value)} km/h`
 					},
 					...(province.freezingLevel === null
 						? []
@@ -58,9 +53,9 @@
 	);
 
 	function formatTowns(names: string[]): string {
+		if (names.length <= 3) return names.join(', ');
 		const [first, second, ...others] = names;
-		if (others.length === 0) return names.join(', ');
-		return `${first}, ${second} e ${others.length === 1 ? "un'altra" : 'altre'}`;
+		return `${first}, ${second} e altre ${others.length}`;
 	}
 </script>
 
