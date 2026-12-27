@@ -1,11 +1,13 @@
 import type { ImageLayer } from '$lib/map/layer';
 import type { CustomLayerInterface, CustomRenderMethodInput, Map } from 'maplibre-gl';
 import { createColorTable, MIN_DBZ, toPixelValue } from './colors';
-import { IMAGE_BOUNDS, IMAGE_SIZE, type RadarImage } from './images';
+import { FORECAST_BOUNDS, IMAGE_BOUNDS, IMAGE_SIZE, type RadarImage } from './images';
 import { utmToMercator } from './projection';
 
-const MESH_SIZE = 24;
+const MESH_SIZE = 48;
 const OPACITY = 0.8;
+/** Left, top, width and height of the radar images inside the area of the forecast */
+const RADAR_AREA = getRadarArea();
 
 const VERTEX_SHADER = `#version 300 es
 in vec2 position;
@@ -25,19 +27,22 @@ precision highp sampler2DArray;
 uniform sampler2DArray images;
 uniform sampler2D colors;
 uniform int image;
+uniform vec4 area;
 uniform float threshold;
 uniform float opacity;
 in vec2 uv;
 out vec4 color;
 
 void main() {
-	float value = texture(images, vec3(uv, float(image))).r;
+	vec2 position = (uv - area.xy) / area.zw;
+	if (any(lessThan(position, vec2(0.0))) || any(greaterThan(position, vec2(1.0)))) discard;
+	float value = texture(images, vec3(position, float(image))).r;
 	if (value < threshold) discard;
 	vec3 rain = texelFetch(colors, ivec2(int(value * 255.0 + 0.5), 0), 0).rgb;
 	color = vec4(rain * opacity, opacity);
 }`;
 
-const UNIFORMS = ['matrix', 'images', 'colors', 'image', 'threshold', 'opacity'] as const;
+const UNIFORMS = ['matrix', 'images', 'colors', 'image', 'area', 'threshold', 'opacity'] as const;
 
 function compile(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader {
 	const shader = gl.createShader(type)!;
@@ -146,7 +151,10 @@ export class RadarLayer implements CustomLayerInterface, ImageLayer<RadarImage> 
 		);
 		gl.uniform1i(this.uniforms.images ?? null, 0);
 		gl.uniform1i(this.uniforms.colors ?? null, 1);
-		gl.uniform1i(this.uniforms.image ?? null, Math.min(this.index, this.images.length - 1));
+		const index = Math.min(this.index, this.images.length - 1);
+		gl.uniform1i(this.uniforms.image ?? null, index);
+		const area = this.images[index].isForecast ? [0, 0, 1, 1] : RADAR_AREA;
+		gl.uniform4fv(this.uniforms.area ?? null, area);
 		gl.uniform1f(this.uniforms.threshold ?? null, toPixelValue(MIN_DBZ) / 255);
 		gl.uniform1f(this.uniforms.opacity ?? null, OPACITY);
 
@@ -213,9 +221,20 @@ function setTextureParameters(gl: WebGL2RenderingContext, target: number) {
 	gl.texParameteri(target, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 }
 
+function getRadarArea(): number[] {
+	const [left, bottom, right, top] = FORECAST_BOUNDS;
+	const [radarLeft, radarBottom, radarRight, radarTop] = IMAGE_BOUNDS;
+	return [
+		(radarLeft - left) / (right - left),
+		(top - radarTop) / (top - bottom),
+		(radarRight - radarLeft) / (right - left),
+		(radarTop - radarBottom) / (top - bottom)
+	];
+}
+
 /** Create triangles with map and image coordinates. Small cells follow the curves of the projection. */
 function createMesh(): Float32Array {
-	const [left, bottom, right, top] = IMAGE_BOUNDS;
+	const [left, bottom, right, top] = FORECAST_BOUNDS;
 	const corners = [
 		[0, 0],
 		[1, 0],

@@ -8,6 +8,8 @@ export const IMAGE_INTERVAL = 5 * MINUTE;
 export const IMAGE_SIZE = 480;
 /** Left, bottom, right and top edges in EPSG:32632 */
 export const IMAGE_BOUNDS = [549487.32, 5031290.2, 789487.32, 5271290.2] as const;
+/** Area of the forecast images, twice as wide and high around the same center */
+export const FORECAST_BOUNDS = [429487.32, 4911290.2, 909487.32, 5391290.2] as const;
 
 export type RadarImage = MapImage & {
 	/** One value per pixel. See toPixelValue */

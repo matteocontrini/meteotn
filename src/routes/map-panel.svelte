@@ -1,7 +1,7 @@
 <script lang="ts" generics="T extends MapImage">
 	import { pushState } from '$app/navigation';
 	import type { Town } from '$lib/api';
-	import { formatHour } from '$lib/forecast';
+	import { getDateKey, formatHour } from '$lib/forecast';
 	import type { Bounds, ImageLayer, MapImage } from '$lib/map/layer';
 	import {
 		addBorder,
@@ -10,6 +10,7 @@
 		setPlacesTheme,
 		setPlacesVisible
 	} from '$lib/map/places';
+	import { createRulerScale } from '$lib/map/ruler-scale';
 	import { setMapTheme, type MapTheme } from '$lib/map/theme';
 	import { Map, MercatorCoordinate, setWorkerUrl, type LayerSpecification } from 'maplibre-gl';
 	import mapWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
@@ -65,6 +66,7 @@
 	}: Props = $props();
 
 	const MINUTE = 60 * 1000;
+	const DAY = 24 * 60 * MINUTE;
 	const PAUSE_AT_END = 1500;
 
 	let dialog: HTMLDialogElement;
@@ -79,7 +81,7 @@
 	let time = $state(0);
 	let now = $state(Date.now());
 	let isPlaying = $state(false);
-	let playbackTime = $state<number | null>(null);
+	let playbackPosition = $state<number | null>(null);
 	let hasError = $state(false);
 	let isLoadingHistory = $state(false);
 	// Don't use page.state, because SvelteKit clears it when the page refreshes the forecast
@@ -97,7 +99,10 @@
 	let pendingStops = $derived(
 		isLoadingHistory ? images.filter(({ isLoaded }) => !isLoaded).map((image) => image.time) : []
 	);
-	let latest = $derived(stops[stops.length - 1] ?? 0);
+	let scale = $derived(createRulerScale(images, interval));
+	let latest = $derived(getLatest(images));
+	let end = $derived(stops[stops.length - 1] ?? 0);
+	let isForecast = $derived(images.some((image) => image.time === time && image.isForecast));
 	let minutesAgo = $derived(Math.max(0, Math.floor((now - time) / MINUTE)));
 
 	$effect(() => layer.setIndex(Math.max(0, stops.indexOf(time))));
@@ -222,41 +227,50 @@
 
 	function show(next: T[]) {
 		const isAtLatest = time === latest;
-		const isSameRange = next[0].time === stops[0] && next[next.length - 1].time === latest;
+		const nextLatest = getLatest(next);
+		const isSameRange =
+			next[0].time === stops[0] && nextLatest === latest && next[next.length - 1].time === end;
 		// Don't interrupt the user when the ruler doesn't change
 		if (!isSameRange) ruler?.release();
 		layer.setImages(next);
 		images = next;
 		const isAvailable = next.some((image) => image.time === time);
-		if ((isAtLatest && !isPlaying) || !isAvailable) time = next[next.length - 1].time;
+		if ((isAtLatest && !isPlaying) || !isAvailable) time = nextLatest;
+	}
+
+	/** Get the time of the last image before the forecast, or the first forecast when there are none */
+	function getLatest(images: T[]): number {
+		return (images.findLast(({ isForecast }) => !isForecast) ?? images[0])?.time ?? 0;
 	}
 
 	$effect(() => {
 		if (!isPlaying || isLoadingHistory) return;
 
-		let current = untrack(() => time);
+		// Start again when new images change the positions
+		const { length, toPosition } = scale;
+		let current = toPosition(untrack(() => time));
 		let previous = performance.now();
 		let waited = 0;
 		let request = requestAnimationFrame(function step(timestamp) {
 			const elapsed = timestamp - previous;
 			previous = timestamp;
-			if (current >= latest) {
+			if (current >= length) {
 				waited += elapsed;
 				if (waited > PAUSE_AT_END) {
-					current = stops[0];
+					current = 0;
 					waited = 0;
 				}
 			} else {
-				current += (elapsed / playInterval) * interval;
+				current += elapsed / playInterval;
 			}
-			current = Math.max(stops[0], Math.min(latest, current));
-			playbackTime = current;
-			time = stops.findLast((stop) => stop <= current) ?? stops[0];
+			current = Math.min(length, current);
+			playbackPosition = current;
+			time = stops.findLast((stop) => toPosition(stop) <= current) ?? stops[0];
 			request = requestAnimationFrame(step);
 		});
 		return () => {
 			cancelAnimationFrame(request);
-			playbackTime = null;
+			playbackPosition = null;
 		};
 	});
 
@@ -274,11 +288,18 @@
 		return `${Math.floor(minutes / 60)} h${rest} fa`;
 	}
 
+	function getDescription(): string {
+		if (!isForecast) return time === latest ? 'ultima immagine' : formatAge(minutesAgo);
+		const day = getDateKey(new Date(time));
+		if (day === getDateKey(new Date(now))) return 'previsione';
+		return day === getDateKey(new Date(now + DAY)) ? 'domani' : 'dopodomani';
+	}
+
 	function togglePlay() {
 		// Don't stop the ruler during a pause, because it can still be moving to the first image
 		if (!isPlaying) ruler?.release();
 		void requestHistory();
-		if (!isPlaying && time === latest) time = stops[0];
+		if (!isPlaying && (time === latest || time === end)) time = stops[0];
 		isPlaying = !isPlaying;
 	}
 
@@ -480,7 +501,7 @@
 					{formatHour(new Date(time))}
 				</div>
 				<div class="mt-1 text-[15px] leading-tight text-muted tabular-nums">
-					{time === latest ? 'ultima immagine' : formatAge(minutesAgo)}
+					{getDescription()}
 				</div>
 			</div>
 			<div class="w-full min-w-0 @md:ml-3.5 @md:w-auto @md:flex-1">
@@ -490,7 +511,9 @@
 					{stops}
 					{pendingStops}
 					{interval}
-					{playbackTime}
+					{scale}
+					{playbackPosition}
+					valueText={`${formatHour(new Date(time))}, ${getDescription()}`}
 					ongrab={() => {
 						isPlaying = false;
 						void requestHistory();

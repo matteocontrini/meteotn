@@ -35,8 +35,22 @@
 					isCreativeCommons: true
 				},
 				{
-					label: 'Allerte e radar',
+					label: 'Allerte',
 					links: [{ name: 'Meteo Trentino', url: 'https://www.meteotrentino.it/' }]
+				},
+				{
+					label: 'Radar precipitazioni',
+					links: [{ name: 'Meteo Trentino', url: 'https://www.meteotrentino.it/dati/radar/' }]
+				},
+				{
+					label: 'Mappa precipitazioni previste',
+					links: [
+						{
+							name: 'MeteoSvizzera ICON-CH1',
+							url: 'https://www.meteosvizzera.admin.ch/tempo/sistemi-di-allerta-e-previsione/sistema-di-previsione-numerica-icon.html'
+						}
+					],
+					isCreativeCommons: true
 				},
 				{
 					label: 'Satellite',

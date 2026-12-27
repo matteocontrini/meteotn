@@ -1,7 +1,8 @@
 <script lang="ts">
 	import type { Town } from '$lib/api';
 	import { getLegendGradient } from '$lib/radar/colors';
-	import { IMAGE_INTERVAL, loadImages, removeRepeatedImages } from '$lib/radar/images';
+	import { loadRadarAndForecast, selectImages } from '$lib/radar/forecast';
+	import { IMAGE_INTERVAL } from '$lib/radar/images';
 	import { RadarLayer } from '$lib/radar/layer';
 	import { mode } from 'mode-watcher';
 	import MapPanel from './map-panel.svelte';
@@ -21,7 +22,7 @@
 <!-- eslint-disable svelte/no-navigation-without-resolve -- the links go to other sites -->
 <MapPanel
 	{town}
-	title="Radar"
+	title="Radar e previsione"
 	interval={IMAGE_INTERVAL}
 	playInterval={500}
 	{layer}
@@ -29,11 +30,15 @@
 	bounds={[10.35, 45.55, 12.05, 46.72]}
 	maxBounds={[8.2, 44.6, 14.2, 48.3]}
 	maxZoom={12}
-	load={loadImages}
-	filter={removeRepeatedImages}
+	load={loadRadarAndForecast}
+	filter={selectImages}
 >
 	{#snippet credits()}
-		<a href="https://www.meteotrentino.it">Meteo Trentino</a>
+		<a href="https://www.meteotrentino.it">Meteo Trentino</a>,
+		<a
+			href="https://www.meteosvizzera.admin.ch/tempo/sistemi-di-allerta-e-previsione/sistema-di-previsione-numerica-icon.html"
+			>MeteoSvizzera</a
+		>
 	{/snippet}
 	{#snippet legend()}
 		<div class="flex items-center gap-[7px]">

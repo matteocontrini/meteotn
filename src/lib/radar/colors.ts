@@ -35,6 +35,11 @@ export function toPixelValue(dbz: number): number {
 	return (dbz + 22) * 2;
 }
 
+/** Convert mm/h to reflectivity, with the Marshall-Palmer formula */
+export function rainToDbz(rain: number): number {
+	return 10 * Math.log10(200 * Math.max(0, rain) ** 1.6);
+}
+
 function getColor(stops: Stop[], dbz: number): [number, number, number] {
 	const next = stops.findIndex((stop) => stop.dbz >= dbz);
 	if (next === -1) return stops[stops.length - 1].color;

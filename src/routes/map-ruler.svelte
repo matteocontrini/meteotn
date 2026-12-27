@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { formatHour } from '$lib/forecast';
+	import { formatDate, formatHour } from '$lib/forecast';
+	import type { RulerScale, RulerTick } from '$lib/map/ruler-scale';
 
 	interface Props {
 		/** Times of the images, in order. The ruler stops only there. */
@@ -8,17 +9,31 @@
 		pendingStops: number[];
 		/** Usual time between two images */
 		interval: number;
+		scale: RulerScale;
 		time: number;
-		/** Exact time during the animation, between two images */
-		playbackTime: number | null;
+		/** Exact position during the animation, between two images */
+		playbackPosition: number | null;
+		/** Description of the selected time for screen readers */
+		valueText: string;
 		/** Called when the user starts to move the ruler */
 		ongrab: () => void;
 	}
 
-	let { stops, pendingStops, interval, time = $bindable(), playbackTime, ongrab }: Props = $props();
+	let {
+		stops,
+		pendingStops,
+		interval,
+		scale,
+		time = $bindable(),
+		playbackPosition,
+		valueText,
+		ongrab
+	}: Props = $props();
 
 	const MINUTE = 60 * 1000;
-	const PIXELS_PER_INTERVAL = 30;
+	const PIXELS_PER_IMAGE = 30;
+	/** Free space on each side of "adesso", in number of images */
+	const NOW_LABEL_SPACE = 2;
 	/** Vertical wheel distance for each stop */
 	const WHEEL_STEP = 30;
 	const DRAG_GLIDE = 325;
@@ -36,15 +51,13 @@
 	let start = $derived(stops[0]);
 	let minutes = $derived(Math.round((stops[stops.length - 1] - start) / MINUTE));
 	let ticks = $derived(
-		Array.from({ length: (minutes * MINUTE) / interval + 1 }, (_, index) => {
-			const tickTime = start + index * interval;
-			return {
-				tickTime,
-				isMajor: tickTime % (3 * interval) === 0,
-				isStop: stops.includes(tickTime),
-				isPending: pendingStops.includes(tickTime)
-			};
-		})
+		scale.ticks.map((tick) => ({
+			...tick,
+			label: getLabel(tick),
+			isNow: tick.position === scale.forecastStart,
+			isStop: stops.includes(tick.time),
+			isPending: pendingStops.includes(tick.time)
+		}))
 	);
 
 	// Follow the time when something else changes it, for example the play button
@@ -54,9 +67,9 @@
 		const isSameRange = start === shownStart;
 		shownStart = start;
 
-		if (playbackTime !== null) {
+		if (playbackPosition !== null) {
 			cancelAnimationFrame(glideRequest);
-			scroller.scrollLeft = isMotionReduced() ? target : toPixels(playbackTime);
+			scroller.scrollLeft = isMotionReduced() ? target : playbackPosition * PIXELS_PER_IMAGE;
 		} else if (!isUserScroll) {
 			if (isSameRange) glideTo(target, STEP_GLIDE);
 			else scroller.scrollLeft = target;
@@ -68,7 +81,21 @@
 	}
 
 	function toPixels(value: number): number {
-		return ((value - start) / interval) * PIXELS_PER_INTERVAL;
+		return scale.toPosition(value) * PIXELS_PER_IMAGE;
+	}
+
+	/** Label every third image, the start of the forecast, and midnight in the forecast */
+	function getLabel({ time: value, position, isForecast }: RulerTick): string | null {
+		if (scale.forecastStart !== null) {
+			const distance = Math.abs(position - scale.forecastStart);
+			if (distance === 0) return 'adesso';
+			if (distance < NOW_LABEL_SPACE) return null;
+		}
+		const date = new Date(value);
+		if (!isForecast) return value % (3 * interval) === 0 ? formatHour(date) : null;
+		const hour = Number(formatHour(date).slice(0, 2));
+		if (hour === 0) return formatDate(date, { weekday: 'short' });
+		return hour % 3 === 0 ? formatHour(date) : null;
 	}
 
 	function getNearestStop(left: number): number {
@@ -203,10 +230,10 @@
 		aria-valuemin={0}
 		aria-valuemax={minutes}
 		aria-valuenow={Math.round((time - start) / MINUTE)}
-		aria-valuetext={formatHour(new Date(time))}
+		aria-valuetext={valueText}
 		class={[
 			'ruler cursor-grab touch-pan-x overflow-x-scroll overscroll-x-contain rounded-lg outline-offset-2 select-none focus-visible:outline-3 focus-visible:outline-rain active:cursor-grabbing',
-			{ 'snap-x snap-mandatory': !isScripted && playbackTime === null }
+			{ 'snap-x snap-mandatory': !isScripted && playbackPosition === null }
 		]}
 		onscroll={handleScroll}
 		onwheel={handleWheel}
@@ -216,22 +243,26 @@
 		onpointercancel={handlePointerUp}
 		onkeydown={handleKeydown}
 	>
-		<div class="track relative h-12" style:--length={`${toPixels(stops[stops.length - 1])}px`}>
-			{#each ticks as { tickTime, isMajor, isStop, isPending } (tickTime)}
+		<div class="track relative h-12" style:--length={`${scale.length * PIXELS_PER_IMAGE}px`}>
+			{#each ticks as { time: tickTime, isForecast, label, isNow, isStop, isPending } (tickTime)}
 				<div
 					class={[
 						'tick absolute top-0 w-0.5 -translate-x-1/2 rounded-full',
-						isMajor ? 'h-6 bg-ink' : 'h-4 bg-[#6f8a96]',
+						label ? 'h-6' : 'h-4',
+						isForecast ? 'bg-rain' : label ? 'bg-ink' : 'bg-[#6f8a96]',
 						{ 'snap-center': isStop, 'opacity-25': !isStop || isPending }
 					]}
 					style:--offset={`${toPixels(tickTime)}px`}
 				></div>
-				{#if isMajor}
+				{#if label}
 					<div
-						class="tick absolute top-7 -translate-x-1/2 text-sm leading-tight text-muted tabular-nums"
+						class={[
+							'tick absolute top-7 -translate-x-1/2 text-sm leading-tight tabular-nums',
+							isNow ? 'font-semibold text-ink' : 'text-muted'
+						]}
 						style:--offset={`${toPixels(tickTime)}px`}
 					>
-						{formatHour(new Date(tickTime))}
+						{label}
 					</div>
 				{/if}
 			{/each}

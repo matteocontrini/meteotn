@@ -70,7 +70,7 @@
 		</div>
 
 		<div class="mt-8 grid gap-8 md:mt-10 lg:grid-cols-2 lg:gap-5">
-			<MapSection title="Radar" {town} load={() => import('./radar-map.svelte')} />
+			<MapSection title="Radar e previsione" {town} load={() => import('./radar-map.svelte')} />
 			<MapSection title="Satellite" {town} load={() => import('./satellite-map.svelte')} />
 		</div>
 	</main>

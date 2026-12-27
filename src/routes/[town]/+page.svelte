@@ -66,22 +66,9 @@
 		</div>
 
 		<div class="mt-8 grid gap-8 md:mt-10 lg:grid-cols-2 lg:gap-5">
-			<MapSection title="Radar" {town} load={() => import('../radar-map.svelte')} />
+			<MapSection title="Radar e previsione" {town} load={() => import('../radar-map.svelte')} />
 			<MapSection title="Satellite" {town} load={() => import('../satellite-map.svelte')} />
 		</div>
-
-		<section class="mt-8 flex flex-wrap items-start gap-5 px-2 md:mt-10 md:px-0">
-			<h2
-				class="flex-[1_1_300px] text-[22px] leading-tight font-semibold tracking-tight md:text-[26px]"
-			>
-				Previsione precipitazioni
-			</h2>
-			<iframe
-				src="https://meteo.report/model_widget/?mode=l"
-				title="Previsione precipitazioni"
-				class="mx-auto h-[560px] w-[350px] max-w-full rounded-[14px] scheme-light dark:brightness-80"
-			></iframe>
-		</section>
 	</main>
 
 	<PageFooter />

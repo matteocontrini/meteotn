@@ -7,6 +7,7 @@ export type MapImage = {
 	time: number;
 	/** False when the image is listed but not downloaded yet */
 	isLoaded: boolean;
+	isForecast?: boolean;
 };
 
 /** Images on the map, one for each time */
