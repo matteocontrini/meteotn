@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
-	import { importStoredTowns } from '$lib/recent-towns';
+	import { addRecentTown, importStoredTowns } from '$lib/recent-towns';
 	import { startRefresh } from '$lib/refresh';
 	import { SITE_NAME } from '$lib/site';
 	import { onMount } from 'svelte';
@@ -17,10 +17,24 @@
 	let { data } = $props();
 	let { town, towns, icons, days, measurement, alerts, provinceDays, recentTowns } = $derived(data);
 
+	/** Number of town changes that are still loading, because the user can click again before the end */
+	let pendingChanges = $state(0);
+
 	onMount(() => {
 		if (importStoredTowns().length > 0) void invalidateAll();
 		return startRefresh();
 	});
+
+	/** Show the town in the strip, which has the forecast of the most recent town */
+	async function selectTown(slug: string) {
+		addRecentTown(slug);
+		pendingChanges += 1;
+		try {
+			await invalidateAll();
+		} finally {
+			pendingChanges -= 1;
+		}
+	}
 </script>
 
 <SeoHead />
@@ -38,11 +52,11 @@
 			{#if alerts?.length}
 				<AlertBanner {alerts} />
 			{/if}
-			<TownStrip {town} {days} {icons} {measurement} />
+			<TownStrip {town} {days} {icons} {measurement} isLoading={pendingChanges > 0} />
 			{#if recentTowns.length > 0 || !alerts?.length}
 				<div class="flex flex-col gap-3.5 md:flex-row md:items-start md:justify-between md:gap-5">
 					{#if recentTowns.length > 0}
-						<RecentTowns towns={recentTowns} {icons} />
+						<RecentTowns towns={recentTowns} {icons} onselect={selectTown} />
 					{/if}
 					{#if !alerts?.length}
 						<div class="md:ml-auto">

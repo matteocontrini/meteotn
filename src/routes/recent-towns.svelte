@@ -1,21 +1,14 @@
 <script lang="ts">
-	import { invalidateAll } from '$app/navigation';
 	import type { IconMappings, TownForecast } from '$lib/api';
 	import { formatTemperature, getDayIconUrl } from '$lib/forecast';
-	import { addRecentTown } from '$lib/recent-towns';
 
 	interface Props {
 		towns: { slug: string; name: string; forecast: TownForecast | null }[];
 		icons: IconMappings;
+		onselect: (slug: string) => void;
 	}
 
-	let { towns, icons }: Props = $props();
-
-	/** Show the town in the strip, which has the forecast of the most recent town */
-	function selectTown(slug: string) {
-		addRecentTown(slug);
-		void invalidateAll();
-	}
+	let { towns, icons, onselect }: Props = $props();
 </script>
 
 <section
@@ -29,7 +22,7 @@
 			<li>
 				<button
 					type="button"
-					onclick={() => selectTown(slug)}
+					onclick={() => onselect(slug)}
 					class="flex min-h-11 cursor-pointer items-center gap-2 rounded-[10px] bg-rain/10 px-3 whitespace-nowrap hover:bg-rain/18 md:px-3.5 dark:bg-raised dark:hover:bg-rain/30"
 				>
 					<span class="font-semibold">{name}</span>

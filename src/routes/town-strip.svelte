@@ -16,15 +16,18 @@
 	import { getTownPath } from '$lib/town-path';
 	import { curveMonotoneX, line } from 'd3-shape';
 	import ArrowIcon from './arrow-icon.svelte';
+	import LoadingLabel from './loading-label.svelte';
 
 	interface Props {
 		town: Town;
 		days: DayData[];
 		icons: IconMappings;
 		measurement: Measurement | null;
+		/** True while the forecast of another town loads */
+		isLoading: boolean;
 	}
 
-	let { town, days, icons, measurement }: Props = $props();
+	let { town, days, icons, measurement, isLoading }: Props = $props();
 
 	/** Vertical area of the temperature line, in percent. The rain bars are below. */
 	const LINE_TOP = 6;
@@ -56,6 +59,8 @@
 			)
 			.curve(curveMonotoneX)(slots) ?? ''
 	);
+	// Wait like the loading label, so that a fast change doesn't flash
+	let fade = $derived(isLoading && 'opacity-40 transition-opacity delay-200');
 	let columns = $derived(`repeat(${days.length}, minmax(0, 1fr))`);
 </script>
 
@@ -89,7 +94,10 @@
 				</h2>
 				{#if measurement}
 					<p
-						class="shrink-0 text-[30px] leading-[1.1] font-semibold tracking-tight tabular-nums min-[380px]:text-4xl lg:text-[46px]"
+						class={[
+							'shrink-0 text-[30px] leading-[1.1] font-semibold tracking-tight tabular-nums min-[380px]:text-4xl lg:text-[46px]',
+							fade
+						]}
 					>
 						<span class="sr-only">Temperatura attuale:</span>
 						{formatMeasuredTemperature(measurement.temperature)}
@@ -101,7 +109,7 @@
 			>
 				<p class="shrink-0">{town.elevation} m</p>
 				{#if measurement}
-					<p class="text-right md:text-left">
+					<p class={['text-right md:text-left', fade]}>
 						{measurement.station ? `${measurement.station}, alle` : 'alle'}
 						{formatHour(measurement.time)}
 					</p>
@@ -111,92 +119,97 @@
 		{@render fullForecast('hidden md:flex')}
 	</div>
 
-	<!-- Don't preload on hover, because each preload fetches a forecast -->
-	<div
-		role="group"
-		aria-label="Previsioni per i prossimi giorni"
-		data-sveltekit-preload-data="tap"
-		class="relative grid border-t border-hairline"
-		style:grid-template-columns={columns}
-	>
-		{#each days as day, index (day.date)}
-			{@const { skyCondition, temperatureMaximum, temperatureMinimum, rainFall } =
-				day.dailyForecast}
-			<a
-				href={resolve(getTownPath(town.slug, day.date))}
-				class={[
-					'flex flex-col items-center whitespace-nowrap hover:bg-rain/7',
-					{ 'border-l border-day-line': index > 0 }
-				]}
-			>
-				<span
-					class="mt-2 text-[13px] leading-tight font-semibold min-[380px]:text-sm md:mt-3.5 lg:text-[17px]"
-				>
-					{#if isToday(day.date)}
-						oggi
-					{:else}
-						<span class="lg:hidden">
-							{formatDate(day.date, { weekday: 'short', day: 'numeric' })}
-						</span>
-						<span class="hidden lg:inline">
-							{formatDate(day.date, { weekday: 'long', day: 'numeric' })}
-						</span>
-					{/if}
-				</span>
-				<span class="mt-0.5 flex flex-col items-center lg:mt-1 lg:flex-row lg:gap-2">
-					<img
-						src={getDayIconUrl(icons, skyCondition)}
-						alt={icons[skyCondition].name}
-						class="size-9 lg:size-12"
-					/>
-					<span
-						class="flex flex-col items-center text-[17px] leading-tight font-semibold lg:flex-row lg:gap-1.5 lg:text-[22px]"
-					>
-						{formatTemperature(temperatureMaximum)}
-						<span class="font-normal text-muted">{formatTemperature(temperatureMinimum)}</span>
-					</span>
-				</span>
-				<span class="chart-space"></span>
-				<span
-					class="flex h-8 items-center text-[13px] font-semibold text-rain-label md:h-9 md:text-base"
-				>
-					{#if rainFall > 0}
-						<span class="sr-only">Pioggia:</span>
-						{formatNumber(rainFall)} mm
-					{/if}
-				</span>
-			</a>
-		{/each}
-
+	<div class="relative border-t border-hairline">
+		<!-- Don't preload on hover, because each preload fetches a forecast -->
 		<div
-			aria-hidden="true"
-			class="chart pointer-events-none absolute inset-x-0 bottom-8 border-b border-grid-zero md:bottom-9"
+			role="group"
+			aria-label="Previsioni per i prossimi giorni"
+			data-sveltekit-preload-data="tap"
+			class={['relative grid', fade]}
+			style:grid-template-columns={columns}
 		>
-			{#each slots as { forecast, position } (position)}
-				{#if forecast.rainFall > 0}
-					<div
-						class="absolute bottom-0 min-h-[3px] rounded-t-xs border-r border-transparent bg-rain bg-clip-padding md:rounded-t md:border-r-2"
-						style:left={`${(position / totalHours) * 100}%`}
-						style:width={`${(SLOT_HOURS / totalHours) * 100}%`}
-						style:height={`${(forecast.rainFall / maxRain) * RAIN_HEIGHT}%`}
-					></div>
-				{/if}
+			{#each days as day, index (day.date)}
+				{@const { skyCondition, temperatureMaximum, temperatureMinimum, rainFall } =
+					day.dailyForecast}
+				<a
+					href={resolve(getTownPath(town.slug, day.date))}
+					class={[
+						'flex flex-col items-center whitespace-nowrap hover:bg-rain/7',
+						{ 'border-l border-day-line': index > 0 }
+					]}
+				>
+					<span
+						class="mt-2 text-[13px] leading-tight font-semibold min-[380px]:text-sm md:mt-3.5 lg:text-[17px]"
+					>
+						{#if isToday(day.date)}
+							oggi
+						{:else}
+							<span class="lg:hidden">
+								{formatDate(day.date, { weekday: 'short', day: 'numeric' })}
+							</span>
+							<span class="hidden lg:inline">
+								{formatDate(day.date, { weekday: 'long', day: 'numeric' })}
+							</span>
+						{/if}
+					</span>
+					<span class="mt-0.5 flex flex-col items-center lg:mt-1 lg:flex-row lg:gap-2">
+						<img
+							src={getDayIconUrl(icons, skyCondition)}
+							alt={icons[skyCondition].name}
+							class="size-9 lg:size-12"
+						/>
+						<span
+							class="flex flex-col items-center text-[17px] leading-tight font-semibold lg:flex-row lg:gap-1.5 lg:text-[22px]"
+						>
+							{formatTemperature(temperatureMaximum)}
+							<span class="font-normal text-muted">{formatTemperature(temperatureMinimum)}</span>
+						</span>
+					</span>
+					<span class="chart-space"></span>
+					<span
+						class="flex h-8 items-center text-[13px] font-semibold text-rain-label md:h-9 md:text-base"
+					>
+						{#if rainFall > 0}
+							<span class="sr-only">Pioggia:</span>
+							{formatNumber(rainFall)} mm
+						{/if}
+					</span>
+				</a>
 			{/each}
-			<svg
-				viewBox="0 0 100 100"
-				preserveAspectRatio="none"
-				class="absolute inset-0 size-full overflow-visible"
+
+			<div
+				aria-hidden="true"
+				class="chart pointer-events-none absolute inset-x-0 bottom-8 border-b border-grid-zero md:bottom-9"
 			>
-				<path
-					d={temperatureLine}
-					fill="none"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					vector-effect="non-scaling-stroke"
-					class="stroke-temperature stroke-[2.5] md:stroke-[3.5]"
-				/>
-			</svg>
+				{#each slots as { forecast, position } (position)}
+					{#if forecast.rainFall > 0}
+						<div
+							class="absolute bottom-0 min-h-[3px] rounded-t-xs border-r border-transparent bg-rain bg-clip-padding md:rounded-t md:border-r-2"
+							style:left={`${(position / totalHours) * 100}%`}
+							style:width={`${(SLOT_HOURS / totalHours) * 100}%`}
+							style:height={`${(forecast.rainFall / maxRain) * RAIN_HEIGHT}%`}
+						></div>
+					{/if}
+				{/each}
+				<svg
+					viewBox="0 0 100 100"
+					preserveAspectRatio="none"
+					class="absolute inset-0 size-full overflow-visible"
+				>
+					<path
+						d={temperatureLine}
+						fill="none"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						vector-effect="non-scaling-stroke"
+						class="stroke-temperature stroke-[2.5] md:stroke-[3.5]"
+					/>
+				</svg>
+			</div>
 		</div>
+		{#if isLoading}
+			<LoadingLabel class="top-1/2 left-1/2 -translate-1/2" />
+		{/if}
 	</div>
 
 	<div class="border-t border-hairline p-3 md:hidden">

@@ -15,6 +15,7 @@
 	import mapWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 	import 'maplibre-gl/dist/maplibre-gl.css';
 	import { onMount, tick, untrack, type Snippet } from 'svelte';
+	import LoadingLabel from './loading-label.svelte';
 	import MapRuler from './map-ruler.svelte';
 
 	interface Props {
@@ -438,15 +439,7 @@
 		<div bind:this={mapElement} class="size-full bg-map"></div>
 
 		{#if isLoadingHistory}
-			<p
-				role="status"
-				class="loading absolute top-3 left-3 z-10 flex h-9 items-center gap-2 rounded-[10px] bg-raised pr-3.5 pl-3 text-[15px] shadow-md"
-			>
-				<span
-					class="size-4 animate-spin rounded-full border-[2.5px] border-grid border-t-ink motion-reduce:animate-none"
-				></span>
-				Caricamento…
-			</p>
+			<LoadingLabel class="top-3 left-3" />
 		{/if}
 
 		<div
@@ -515,17 +508,6 @@
 </dialog>
 
 <style>
-	/* Don't show the message when the images load immediately */
-	.loading {
-		animation: appear 0s 0.2s backwards;
-	}
-
-	@keyframes appear {
-		from {
-			visibility: hidden;
-		}
-	}
-
 	:global(html:has(dialog:modal)) {
 		overflow: hidden;
 	}
