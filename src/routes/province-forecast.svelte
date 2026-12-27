@@ -113,8 +113,14 @@
 							style:left={`${x * 100}%`}
 							style:top={`${y * 100}%`}
 						>
-							<span class="text-xs font-semibold md:hidden">{phoneLabel}</span>
-							<span class="hidden text-sm font-semibold md:inline lg:text-[15px]">{label}</span>
+							<span
+								class="text-center text-xs leading-[1.15] font-semibold whitespace-pre md:hidden"
+								>{phoneLabel}</span
+							>
+							<span
+								class="hidden text-center text-sm leading-[1.15] font-semibold whitespace-pre md:inline lg:text-[15px]"
+								>{label}</span
+							>
 							<span class="flex items-center gap-0.5 md:gap-1">
 								<img
 									src={getDayIconUrl(icons, forecast.skyCondition)}

@@ -5,7 +5,7 @@ import { DEFAULT_TOWN_SLUG } from '$lib/site';
 
 type MapTown = {
 	slug: string;
-	/** Short name for the map */
+	/** Name for the map, when it is different from the full name. It can have line breaks. */
 	label?: string;
 	phoneLabel?: string;
 	/** Hide the town on the small map */
@@ -13,8 +13,8 @@ type MapTown = {
 };
 
 const MAP_TOWNS: MapTown[] = [
-	{ slug: 'passo-del-tonale', phoneLabel: 'Tonale' },
-	{ slug: 'madonna-di-campiglio', label: 'M. di Campiglio', isDesktopOnly: true },
+	{ slug: 'passo-del-tonale', phoneLabel: 'Passo\ndel Tonale' },
+	{ slug: 'madonna-di-campiglio', label: 'Madonna\ndi Campiglio', isDesktopOnly: true },
 	{ slug: 'cles' },
 	{ slug: 'andalo', isDesktopOnly: true },
 	{ slug: 'tione-di-trento', label: 'Tione' },
@@ -24,11 +24,11 @@ const MAP_TOWNS: MapTown[] = [
 	{ slug: 'ala', isDesktopOnly: true },
 	{ slug: 'trento' },
 	{ slug: 'lavarone', isDesktopOnly: true },
-	{ slug: 'borgo-valsugana', label: 'Borgo' },
+	{ slug: 'borgo-valsugana', phoneLabel: 'Borgo\nValsugana' },
 	{ slug: 'passo-manghen', isDesktopOnly: true },
 	{ slug: 'cavalese' },
 	{ slug: 'canazei' },
-	{ slug: 'san-martino-di-castrozza', label: 'S. Martino' }
+	{ slug: 'san-martino-di-castrozza', label: 'San Martino\ndi Castrozza' }
 ];
 
 export type MapPlace = {
