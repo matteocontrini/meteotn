@@ -33,7 +33,7 @@
 	filter={removeRepeatedImages}
 >
 	{#snippet credits()}
-		<a href="https://www.meteotrentino.it">Meteotrentino</a>
+		<a href="https://www.meteotrentino.it">Meteo Trentino</a>
 	{/snippet}
 	{#snippet legend()}
 		<div class="flex items-center gap-[7px]">
