@@ -2,17 +2,27 @@ import { getCache, waitUntil } from '@vercel/functions';
 import * as logger from '$lib/server/logger';
 
 const DAY = 24 * 60 * 60;
-const REFRESH_INTERVAL = DAY * 1000;
-const EXPIRATION = 30 * DAY;
 
 type Entry<T> = { value: T; fetchedAt: number };
+type Options = {
+	/** Age in seconds after which the data is refreshed */
+	refreshAfter?: number;
+	/** Age in seconds after which the data is never returned */
+	expireAfter?: number;
+	/** Wait for the refresh, and return old data only when it fails */
+	waitForRefresh?: boolean;
+};
 
 /**
  * Keep the result of a slow request in memory and in the Vercel Runtime Cache.
- * Return old data immediately and refresh it in the background.
+ * Return old data immediately and refresh it in the background, unless `waitForRefresh` is set.
  * Change the key when the shape of the data changes, because entries survive deployments.
  */
-export function cached<T>(key: string, load: () => Promise<T>): () => Promise<T> {
+export function cached<T>(
+	key: string,
+	load: () => Promise<T>,
+	{ refreshAfter = DAY, expireAfter = 30 * DAY, waitForRefresh = false }: Options = {}
+): () => Promise<T> {
 	// Vercel Hobby projects share one cache
 	const cache = getCache({ namespace: 'meteotn' });
 	let entry: Entry<T> | null = null;
@@ -29,7 +39,7 @@ export function cached<T>(key: string, load: () => Promise<T>): () => Promise<T>
 
 	async function write(newEntry: Entry<T>) {
 		try {
-			await cache.set(key, newEntry, { ttl: EXPIRATION });
+			await cache.set(key, newEntry, { ttl: expireAfter });
 		} catch (error) {
 			logger.warn(`Cache write failed for "${key}": ${error}`);
 		}
@@ -47,13 +57,29 @@ export function cached<T>(key: string, load: () => Promise<T>): () => Promise<T>
 		return pendingRefresh;
 	}
 
-	return async () => {
-		entry ??= await read();
-		if (!entry) return (await refresh()).value;
+	function isOlder(entry: Entry<T>, seconds: number) {
+		return Date.now() - entry.fetchedAt > seconds * 1000;
+	}
 
-		if (Date.now() - entry.fetchedAt > REFRESH_INTERVAL) {
-			waitUntil(refresh().catch((error) => logger.warn(`Refresh failed for "${key}": ${error}`)));
+	return async () => {
+		if (!entry || isOlder(entry, refreshAfter)) {
+			// Another server instance can have newer data
+			const stored = await read();
+			if (stored && (!entry || stored.fetchedAt > entry.fetchedAt)) entry = stored;
 		}
-		return entry.value;
+		if (!entry || isOlder(entry, expireAfter)) return (await refresh()).value;
+		if (!isOlder(entry, refreshAfter)) return entry.value;
+
+		const { value } = entry;
+		const refreshed = refresh().then(
+			(newEntry) => newEntry.value,
+			(error) => {
+				logger.warn(`Refresh failed for "${key}": ${error}`);
+				return value;
+			}
+		);
+		if (waitForRefresh) return refreshed;
+		waitUntil(refreshed);
+		return value;
 	};
 }

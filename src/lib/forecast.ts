@@ -22,6 +22,29 @@ export function formatTemperature(value: number): string {
 	return `${value}°`.replace('-', '−');
 }
 
+/** Format a measured temperature, always with one decimal */
+export function formatMeasuredTemperature(value: number): string {
+	const options = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
+	return `${new Intl.NumberFormat('it-IT', options).format(value)}°`.replace('-', '−');
+}
+
+/** Format a day as "Oggi, 27 dicembre" or "Lunedì 28 dicembre" */
+export function formatDayTitle(date: Date): string {
+	if (isToday(date)) return `Oggi, ${formatDate(date, { day: 'numeric', month: 'long' })}`;
+	const text = formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' });
+	return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Day in Italy as YYYY-MM-DD */
+export function getDateKey(date: Date): string {
+	return new Intl.DateTimeFormat('en-CA', {
+		year: 'numeric',
+		month: '2-digit',
+		day: '2-digit',
+		timeZone: TIME_ZONE
+	}).format(date);
+}
+
 /** Hour of the day in Italy, with minutes as decimals */
 export function getLocalHour(date: Date): number {
 	const local = new TZDate(date, TIME_ZONE);
@@ -29,8 +52,7 @@ export function getLocalHour(date: Date): number {
 }
 
 export function isToday(date: Date): boolean {
-	const options: Intl.DateTimeFormatOptions = { year: 'numeric', month: '2-digit', day: '2-digit' };
-	return formatDate(date, options) === formatDate(new Date(), options);
+	return getDateKey(date) === getDateKey(new Date());
 }
 
 export function isCurrentTimeSlot(time: Date): boolean {
@@ -45,8 +67,8 @@ export function getHourIconUrl(icons: IconMappings, forecast: HourlyForecast): s
 	return `${ICONS_URL}/${isNight && icon.night ? icon.night : icon.day}`;
 }
 
-export function getDayIconUrl(icons: IconMappings, day: DayData): string {
-	return `${ICONS_URL}/${icons[day.dailyForecast.skyCondition].day}`;
+export function getDayIconUrl(icons: IconMappings, skyCondition: string): string {
+	return `${ICONS_URL}/${icons[skyCondition].day}`;
 }
 
 /** Number of filled drops (0-4) for the rain that falls in a time slot */

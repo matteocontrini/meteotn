@@ -175,7 +175,7 @@
 					</span>
 					<span class="flex flex-col items-center gap-0.5 lg:flex-row lg:gap-2">
 						<img
-							src={getDayIconUrl(icons, day)}
+							src={getDayIconUrl(icons, day.dailyForecast.skyCondition)}
 							alt={icons[day.dailyForecast.skyCondition].name}
 							class="size-[42px] lg:size-[58px]"
 						/>

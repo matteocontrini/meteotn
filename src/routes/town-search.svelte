@@ -2,7 +2,7 @@
 	import { beforeNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import type { Town } from '$lib/api';
-	import { getRecentTowns, type RecentTown } from '$lib/recent-towns';
+	import { getRecentTowns } from '$lib/recent-towns';
 
 	interface Props {
 		town: Town;
@@ -14,7 +14,7 @@
 	let query = $state('');
 	let isOpen = $state(false);
 	let activeIndex = $state(0);
-	let recentTowns = $state<RecentTown[]>([]);
+	let recentTowns = $state.raw<Town[]>([]);
 	let dialogElement: HTMLDialogElement;
 	let inputElement: HTMLInputElement;
 
@@ -26,7 +26,7 @@
 			.map(({ id }) => towns.find((other) => other.id === id))
 			.filter((other) => other !== undefined)
 	);
-	let results = $derived.by((): RecentTown[] => {
+	let results = $derived.by((): Town[] => {
 		if (hasQuery) {
 			return towns
 				.map((result) => ({ result, rank: getRank(result.name) }))
@@ -60,7 +60,10 @@
 	}
 
 	function loadRecentTowns() {
-		recentTowns = getRecentTowns().filter((recent) => recent.slug !== town.slug);
+		recentTowns = getRecentTowns()
+			.filter((slug) => slug !== town.slug)
+			.map((slug) => towns.find((other) => other.slug === slug))
+			.filter((other) => other !== undefined);
 	}
 
 	function open() {
@@ -89,7 +92,7 @@
 	}
 
 	function goToTown(slug: string) {
-		goto(resolve('/[[town]]', { town: slug }));
+		goto(resolve('/[town]', { town: slug }));
 	}
 
 	beforeNavigate(() => {
@@ -158,7 +161,7 @@
 	{/if}
 {/snippet}
 
-{#snippet resultContent(result: RecentTown)}
+{#snippet resultContent(result: Town)}
 	{@const [before, match, after] = splitMatch(result.name)}
 	<span>{before}<strong class="font-bold">{match}</strong>{after}</span>
 	<span class="shrink-0 text-muted tabular-nums">{result.elevation} m</span>
@@ -223,7 +226,7 @@
 			<div id="town-results" role="listbox" aria-label="Località" data-sveltekit-preload-data="tap">
 				{#each results as result, index (result.slug)}
 					<a
-						href={resolve('/[[town]]', { town: result.slug })}
+						href={resolve('/[town]', { town: result.slug })}
 						id="town-{index}"
 						role="option"
 						tabindex="-1"
@@ -287,7 +290,7 @@
 		{@render listLabel()}
 		{#each results as result (result.slug)}
 			<a
-				href={resolve('/[[town]]', { town: result.slug })}
+				href={resolve('/[town]', { town: result.slug })}
 				class="flex min-h-13 w-full items-center justify-between gap-4 rounded-[7px] px-3 py-1 text-left active:bg-rain/10 dark:active:bg-rain/20"
 			>
 				{@render resultContent(result)}

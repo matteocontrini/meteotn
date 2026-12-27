@@ -1,6 +1,6 @@
 # Trentino border
 
-The radar and satellite maps draw the border from `src/lib/map/trentino.json`. The file is part of the map code, so the site makes no requests to ISTAT.
+The radar and satellite maps draw the border from `src/lib/map/trentino.json`. The file is part of the map code, so the site makes no requests to ISTAT. The relief images of the homepage contain the same border: after a change, run `node scripts/create-relief.ts` too.
 
 ## Source
 

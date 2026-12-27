@@ -32,6 +32,9 @@
 	--color-on-gust-60: #12303d;
 	--color-gust-80: #6b3fa0;
 	--color-on-gust-80: #ffffff;
+	--color-alert-yellow: #ffd84d;
+	--color-alert-orange: #f9a03f;
+	--color-alert-red: #c62828;
 }
 
 .dark {

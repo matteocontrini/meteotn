@@ -1,9 +1,17 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import ThemeSwitch from './theme-switch.svelte';
+
+	interface Props {
+		/** More credits for the data on the page */
+		children?: Snippet;
+	}
+
+	let { children }: Props = $props();
 </script>
 
 <footer
-	class="mt-8 flex flex-col gap-3 border-t border-hairline px-1 pt-5 text-sm leading-normal text-muted md:flex-row md:items-center md:justify-between md:gap-12 md:px-0"
+	class="mt-12 flex flex-col gap-3 border-t border-hairline px-1 pt-5 text-sm leading-normal text-muted md:mt-16 md:flex-row md:items-center md:justify-between md:gap-12 md:px-0"
 >
 	<div class="flex flex-col gap-2 text-pretty md:gap-0">
 		<p>
@@ -18,6 +26,7 @@
 				class="text-ink underline underline-offset-2 hover:text-rain">meteo.report</a
 			>, il sistema unico delle previsioni per l'Euregio.
 		</p>
+		{@render children?.()}
 	</div>
 
 	<div class="flex shrink-0 flex-wrap items-center justify-between gap-x-6">

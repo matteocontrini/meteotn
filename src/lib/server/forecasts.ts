@@ -1,0 +1,39 @@
+import {
+	fetchBulletins,
+	fetchForecasts,
+	fetchIcons,
+	fetchProvinceForecasts,
+	type DayData
+} from '$lib/api';
+import { getDateKey } from '$lib/forecast';
+import { cached } from '$lib/server/cache';
+import { getTowns } from '$lib/server/towns';
+
+const MINUTE = 60;
+const HOUR = 60 * MINUTE;
+
+export const getIcons = cached('icons', fetchIcons);
+
+export const getProvinceForecasts = cached(
+	'province-forecasts',
+	async () => fetchProvinceForecasts((await getTowns()).map((town) => town.id)),
+	{ refreshAfter: 15 * MINUTE, expireAfter: 24 * HOUR, waitForRefresh: true }
+);
+
+/** Fetch the forecasts of a town and the bulletins, from today */
+export async function fetchDays(townId: string): Promise<DayData[]> {
+	const [{ daily, hourly }, bulletins] = await Promise.all([
+		fetchForecasts(townId),
+		fetchBulletins()
+	]);
+	const today = getDateKey(new Date());
+
+	return daily
+		.filter(({ date }) => getDateKey(date) >= today)
+		.map(({ date, ...dailyForecast }) => ({
+			date,
+			dailyForecast,
+			hourlyForecasts: hourly.filter(({ time }) => getDateKey(time) === getDateKey(date)),
+			bulletin: bulletins.find(({ start, end }) => date >= start && date <= end)
+		}));
+}

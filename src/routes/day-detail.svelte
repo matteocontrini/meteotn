@@ -2,6 +2,7 @@
 	import type { DayData, HourlyForecast, IconMappings } from '$lib/api';
 	import {
 		formatDate,
+		formatDayTitle,
 		formatHour,
 		formatNumber,
 		formatTemperature,
@@ -10,7 +11,6 @@
 		getHourIconUrl,
 		getRainDrops,
 		isCurrentTimeSlot,
-		isToday,
 		SLOT_HOURS
 	} from '$lib/forecast';
 	import { curveMonotoneX, line } from 'd3-shape';
@@ -53,11 +53,7 @@
 	);
 	let minTemperature = $derived(Math.min(...temperatures) - 1.5);
 	let maxTemperature = $derived(Math.max(...temperatures) + 1.5);
-	let title = $derived(
-		isToday(day.date)
-			? `Oggi, ${formatDate(day.date, { day: 'numeric', month: 'long' })}`
-			: capitalize(formatDate(day.date, { weekday: 'long', day: 'numeric', month: 'long' }))
-	);
+	let title = $derived(formatDayTitle(day.date));
 	let temperatureLine = $derived(
 		line<HourlyForecast>()
 			.x((_, index) => slotCenter(index))
@@ -119,10 +115,6 @@
 			})
 		}
 	];
-
-	function capitalize(text: string): string {
-		return text.charAt(0).toUpperCase() + text.slice(1);
-	}
 
 	function slotCenter(index: number): number {
 		return ((index + 0.5) / hours.length) * 100;

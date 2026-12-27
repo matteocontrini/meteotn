@@ -6,7 +6,9 @@ const DAY = 24 * 60 * 60;
 
 export const GET: RequestHandler = async () => {
 	const towns = await getTowns();
-	const urls = towns.map((town) => `\t<url><loc>${getCanonicalUrl(town.slug)}</loc></url>`);
+	const urls = [getCanonicalUrl(), ...towns.map((town) => getCanonicalUrl(town.slug))].map(
+		(url) => `\t<url><loc>${url}</loc></url>`
+	);
 
 	const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

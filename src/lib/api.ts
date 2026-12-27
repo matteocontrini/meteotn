@@ -176,6 +176,55 @@ export async function fetchForecasts(venueId: string) {
 	return { daily, hourly };
 }
 
+/**
+ * Daily forecast of a town. The rain is missing on purpose, because the files with all towns
+ * have different values from the file of each town.
+ */
+export type TownForecast = {
+	skyCondition: string;
+	temperatureMinimum: number;
+	temperatureMaximum: number;
+	windGust: number;
+	freezingLevel: number;
+};
+
+/** Forecasts of all towns for one day. The date is a string, so that the value can be cached. */
+export type ProvinceForecast = {
+	date: string;
+	towns: Record<string, TownForecast>;
+};
+
+/** Fetch the forecasts of all the given towns, for each day */
+export async function fetchProvinceForecasts(townIds: string[]): Promise<ProvinceForecast[]> {
+	const signal = AbortSignal.timeout(5000);
+	const { daily } = await fetchTimeIdMappings();
+	const days = await Promise.all(
+		Object.entries(daily).map(async ([id, start]) => {
+			const url = `https://meteo.report/var/data/forecasts/${id}.json`;
+			const res = await fetch(url, { signal });
+			// The list of times has one more day than the forecasts
+			if (res.status === 404) return null;
+			if (!res.ok) throw new Error(`${url} returned ${res.status}`);
+			const data: Record<string, ApiDailyForecastEntry | undefined> = await res.json();
+
+			const towns: ProvinceForecast['towns'] = {};
+			for (const townId of townIds) {
+				const entry = data[townId];
+				if (!entry) continue;
+				towns[townId] = {
+					skyCondition: entry.sky_condition.toLowerCase(),
+					temperatureMinimum: entry.temperature_minimum,
+					temperatureMaximum: entry.temperature_maximum,
+					windGust: entry.wind_gust,
+					freezingLevel: entry.freezing_level
+				};
+			}
+			return { date: parseLocalDateTime(start).toISOString(), towns };
+		})
+	);
+	return days.filter((day) => day !== null);
+}
+
 type ApiVenueEntry = {
 	id: string;
 	elevation: number;

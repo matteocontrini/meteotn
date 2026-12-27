@@ -70,11 +70,12 @@ We haven't seen the file during an alert. The [script of the Meteotrentino site]
 - `info` is an object for one alert, and an array for more alerts
 - `info.event` is `Giallo`, `Arancio` or `Rosso`
 - `info.headline` is the title, and can be `null`
-- `info.description` is the text. The value "Nessuna allerta in corso." means no alert.
+- `info.description` is the text. The value "Nessuna allerta in corso." means no alert, and any other value means an alert. This is the only check of the site.
+- `status` and the other CAP fields are not used
 
 **Limits**
 
-- `status` is `"Test"`. In CAP, this means that receivers must ignore the message. We don't know if the value changes during a real alert.
+- `status` is `"Test"`. In CAP, this means that receivers must ignore the message, but the Meteotrentino site doesn't read this field. We don't know if the value changes during a real alert.
 - The file has no time of its own when there is no alert. Use `Last-Modified` to know if it is recent.
 
 ### Provincial archive

@@ -1,33 +1,40 @@
 <script lang="ts">
 	import type { Town } from '$lib/api';
-	import { DEFAULT_TOWN_SLUG, getCanonicalUrl, SITE_NAME, SITE_URL } from '$lib/site';
+	import { getCanonicalUrl, SITE_NAME, SITE_URL } from '$lib/site';
 
 	interface Props {
-		town: Town;
+		/** The town of the page, or undefined for the homepage */
+		town?: Town;
 	}
 
 	let { town }: Props = $props();
 
-	let title = $derived(`Meteo ${town.name}: previsioni a 5 giorni e radar`);
-	let description = $derived(
-		`Previsioni meteo per ${town.name} (${town.elevation} m) per i prossimi 5 giorni.`
+	let title = $derived(
+		town
+			? `Meteo ${town.name}: previsioni a 5 giorni e radar`
+			: 'Meteo Trentino: previsioni, radar e satellite'
 	);
-	let url = $derived(getCanonicalUrl(town.slug));
+	let description = $derived(
+		town
+			? `Previsioni meteo per ${town.name} (${town.elevation} m) per i prossimi 5 giorni.`
+			: 'Previsioni meteo per il Trentino nei prossimi 5 giorni, con radar, satellite e allerte.'
+	);
+	let url = $derived(getCanonicalUrl(town?.slug));
 	let structuredData = $derived(
-		town.slug === DEFAULT_TOWN_SLUG
+		town
 			? {
+					'@context': 'https://schema.org',
+					'@type': 'BreadcrumbList',
+					itemListElement: [
+						{ '@type': 'ListItem', position: 1, name: SITE_NAME, item: getCanonicalUrl() },
+						{ '@type': 'ListItem', position: 2, name: town.name, item: url }
+					]
+				}
+			: {
 					'@context': 'https://schema.org',
 					'@type': 'WebSite',
 					name: SITE_NAME,
 					url
-				}
-			: {
-					'@context': 'https://schema.org',
-					'@type': 'BreadcrumbList',
-					itemListElement: [
-						{ '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${SITE_URL}/` },
-						{ '@type': 'ListItem', position: 2, name: town.name, item: url }
-					]
 				}
 	);
 	// Escape "<", so that the data can't close the script element
