@@ -25,6 +25,7 @@ const MAP_TOWNS: MapTown[] = [
 	{ slug: 'trento' },
 	{ slug: 'lavarone', isDesktopOnly: true },
 	{ slug: 'borgo-valsugana', label: 'Borgo' },
+	{ slug: 'passo-manghen', isDesktopOnly: true },
 	{ slug: 'cavalese' },
 	{ slug: 'canazei' },
 	{ slug: 'san-martino-di-castrozza', label: 'S. Martino' }
