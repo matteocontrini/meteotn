@@ -41,7 +41,8 @@
 
 <div class="mx-auto max-w-[1248px] px-3 pt-5 pb-8 md:px-6 md:pt-9">
 	<header class="flex items-center justify-between gap-5 px-1 md:px-0">
-		<h1><Logo class="h-5 md:h-[26px]" /></h1>
+		<h1 class="sr-only">Previsioni meteo per il Trentino</h1>
+		<Logo class="h-5 md:h-[26px]" />
 		<TownSearch {town} {towns} />
 	</header>
 
