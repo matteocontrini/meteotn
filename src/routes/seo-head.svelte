@@ -16,7 +16,7 @@
 	);
 	let description = $derived(
 		town
-			? `Previsioni meteo per ${town.name} (${town.elevation} m) per i prossimi 5 giorni.`
+			? `Previsioni meteo per ${town.name} (${town.elevation} m) per 5 giorni: temperature, pioggia, vento, quota neve, con radar e satellite.`
 			: 'Previsioni meteo per il Trentino nei prossimi 5 giorni, con radar, satellite e allerte.'
 	);
 	let url = $derived(getCanonicalUrl(town?.slug));
