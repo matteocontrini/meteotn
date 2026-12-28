@@ -2,7 +2,7 @@ import { isToday } from '$lib/forecast';
 import { parseRecentTowns, RECENT_TOWNS_COOKIE } from '$lib/recent-towns';
 import { getAlerts } from '$lib/server/alerts';
 import { fetchDays, getIcons, getProvinceForecasts } from '$lib/server/forecasts';
-import * as logger from '$lib/server/logger';
+import { optional } from '$lib/server/optional';
 import { getProvinceDay } from '$lib/server/province';
 import { getMeasurement } from '$lib/server/stations';
 import { getTowns } from '$lib/server/towns';
@@ -10,16 +10,6 @@ import { DEFAULT_TOWN_SLUG } from '$lib/site';
 import { error } from '@sveltejs/kit';
 
 const MAX_OTHER_TOWNS = 4;
-
-/** Return a fallback when data that the page can do without is not available */
-async function optional<T, F>(name: string, value: Promise<T>, fallback: F): Promise<T | F> {
-	try {
-		return await value;
-	} catch (error) {
-		logger.warn(`${name} not available: ${error}`);
-		return fallback;
-	}
-}
 
 export const load = async ({ cookies }) => {
 	const [icons, towns] = await Promise.all([getIcons(), getTowns()]);

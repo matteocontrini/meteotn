@@ -8,6 +8,7 @@ export const GET: RequestHandler = async () => {
 	const towns = await getTowns();
 	const urls = [
 		getCanonicalUrl(),
+		`${SITE_URL}/localita`,
 		`${SITE_URL}/fonti`,
 		...towns.map((town) => getCanonicalUrl(town.slug))
 	].map((url) => `\t<url><loc>${url}</loc></url>`);

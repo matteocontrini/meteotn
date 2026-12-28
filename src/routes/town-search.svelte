@@ -3,9 +3,11 @@
 	import { resolve } from '$app/paths';
 	import type { Town } from '$lib/api';
 	import { getRecentTowns } from '$lib/recent-towns';
+	import ArrowIcon from './arrow-icon.svelte';
 
 	interface Props {
-		town: Town;
+		/** The town of the page, or undefined on the page with all towns */
+		town?: Town;
 		towns: Town[];
 	}
 
@@ -21,7 +23,7 @@
 	let normalizedQuery = $derived(normalize(query.trim()));
 	let hasQuery = $derived(normalizedQuery.length >= 2);
 	let nearbyTowns = $derived(
-		town.nearbyTowns
+		(town?.nearbyTowns ?? [])
 			.toSorted((a, b) => a.distance - b.distance)
 			.map(({ id }) => towns.find((other) => other.id === id))
 			.filter((other) => other !== undefined)
@@ -36,6 +38,9 @@
 		}
 		return recentTowns.length > 0 ? recentTowns : nearbyTowns;
 	});
+	let hasAllTownsLink = $derived(!hasQuery && town !== undefined);
+	let optionCount = $derived(results.length + (hasAllTownsLink ? 1 : 0));
+	let hasPanel = $derived(isOpen && (hasQuery || optionCount > 0));
 
 	function normalize(text: string): string {
 		return text
@@ -61,7 +66,7 @@
 
 	function loadRecentTowns() {
 		recentTowns = getRecentTowns()
-			.filter((slug) => slug !== town.slug)
+			.filter((slug) => slug !== town?.slug)
 			.map((slug) => towns.find((other) => other.slug === slug))
 			.filter((other) => other !== undefined);
 	}
@@ -109,14 +114,16 @@
 		if (event.key === 'Escape') {
 			close();
 		} else if (event.key === 'Enter') {
+			if (!isOpen) return;
 			const result = results[activeIndex];
-			if (isOpen && result) goToTown(result.slug);
+			if (result) goToTown(result.slug);
+			else if (hasAllTownsLink) goto(resolve('/localita'));
 		} else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
 			event.preventDefault();
 			if (!isOpen) return open();
 
 			const step = event.key === 'ArrowDown' ? 1 : -1;
-			activeIndex = Math.max(0, Math.min(results.length - 1, activeIndex + step));
+			activeIndex = Math.max(0, Math.min(optionCount - 1, activeIndex + step));
 			document.getElementById(`town-${activeIndex}`)?.scrollIntoView({ block: 'nearest' });
 		}
 	}
@@ -168,7 +175,7 @@
 {/snippet}
 
 {#snippet listLabel()}
-	{#if !hasQuery}
+	{#if !hasQuery && results.length > 0}
 		<p class="px-3 pt-2 pb-1.5 text-sm text-muted">
 			{recentTowns.length > 0 ? 'Recenti' : 'Località vicine'}
 		</p>
@@ -176,7 +183,7 @@
 {/snippet}
 
 {#snippet noResults()}
-	{#if results.length === 0}
+	{#if hasQuery && results.length === 0}
 		<div class="p-3" role="status">
 			<p class="font-semibold">Nessuna località trovata</p>
 			<p class="text-[15px] text-muted">Prova con un'altra località del Trentino.</p>
@@ -199,9 +206,9 @@
 			type="text"
 			role="combobox"
 			aria-label="Cerca una località"
-			aria-expanded={isOpen}
+			aria-expanded={hasPanel}
 			aria-controls="town-results"
-			aria-activedescendant={isOpen && results.length > 0 ? `town-${activeIndex}` : undefined}
+			aria-activedescendant={hasPanel && optionCount > 0 ? `town-${activeIndex}` : undefined}
 			autocomplete="off"
 			placeholder="Cerca una località"
 			class="w-full min-w-0 outline-none placeholder:text-muted"
@@ -214,7 +221,7 @@
 		{@render clearButton()}
 	</div>
 
-	{#if isOpen}
+	{#if hasPanel}
 		<!-- Keep the focus in the input when the user clicks the panel -->
 		<div
 			role="presentation"
@@ -240,6 +247,25 @@
 						{@render resultContent(result)}
 					</a>
 				{/each}
+				{#if hasAllTownsLink}
+					<div role="presentation" class="mt-1.5 border-t border-hairline pt-1.5">
+						<a
+							href={resolve('/localita')}
+							id="town-{results.length}"
+							role="option"
+							tabindex="-1"
+							aria-selected={activeIndex === results.length}
+							onpointermove={() => (activeIndex = results.length)}
+							class={[
+								'flex min-h-11 items-center justify-between gap-4 rounded-[7px] px-3 py-1 font-semibold',
+								{ 'bg-rain/10 dark:bg-rain/20': activeIndex === results.length }
+							]}
+						>
+							Tutte le località
+							<ArrowIcon />
+						</a>
+					</div>
+				{/if}
 			</div>
 			{@render noResults()}
 		</div>
@@ -296,6 +322,15 @@
 				{@render resultContent(result)}
 			</a>
 		{/each}
+		{#if hasAllTownsLink}
+			<a
+				href={resolve('/localita')}
+				class="mt-1.5 flex min-h-14 items-center justify-between gap-4 border-t border-hairline px-3 py-1 font-semibold active:bg-rain/10 dark:active:bg-rain/20"
+			>
+				Tutte le località
+				<ArrowIcon />
+			</a>
+		{/if}
 		{@render noResults()}
 	</div>
 </dialog>

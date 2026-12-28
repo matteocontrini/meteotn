@@ -9,6 +9,9 @@ const SUNSHINE_COOKIE = 'sunshine';
 export const load = async ({ params, cookies, url }) => {
 	const slug = createTownSlug(params.town);
 
+	// Redirect other spellings of the page with all towns, like "/località"
+	if (slug === 'localita') redirect(308, '/localita');
+
 	const [icons, towns] = await Promise.all([getIcons(), getTowns()]);
 
 	const town = towns.find((town) => town.slug === slug);

@@ -12,6 +12,7 @@
 	import { RELIEF_ASPECT_RATIO } from '$lib/map/relief';
 	import type { ProvinceDay } from '$lib/server/province';
 	import { getTownPath } from '$lib/town-path';
+	import ArrowIcon from './arrow-icon.svelte';
 
 	interface Props {
 		days: DayData[];
@@ -159,21 +160,30 @@
 					</p>
 				{/if}
 			</div>
-			{#if facts.length > 0}
-				<dl>
-					{#each facts as { label, place, value } (label)}
-						<div
-							class="flex items-center justify-between gap-3 border-t border-hairline py-2.5 leading-snug"
-						>
-							<dt>
-								{label}
-								<span class="block text-[15px] text-muted">{place}</span>
-							</dt>
-							<dd class="text-[21px] font-semibold whitespace-nowrap">{value}</dd>
-						</div>
-					{/each}
-				</dl>
-			{/if}
+			<div>
+				{#if facts.length > 0}
+					<dl>
+						{#each facts as { label, place, value } (label)}
+							<div
+								class="flex items-center justify-between gap-3 border-t border-hairline py-2.5 leading-snug"
+							>
+								<dt>
+									{label}
+									<span class="block text-[15px] text-muted">{place}</span>
+								</dt>
+								<dd class="text-[21px] font-semibold whitespace-nowrap">{value}</dd>
+							</div>
+						{/each}
+					</dl>
+				{/if}
+				<a
+					href={resolve('/localita')}
+					class="flex min-h-[52px] items-center justify-between gap-3 border-t border-hairline font-semibold hover:text-rain"
+				>
+					Tutte le località
+					<ArrowIcon />
+				</a>
+			</div>
 		</div>
 	</div>
 </section>
