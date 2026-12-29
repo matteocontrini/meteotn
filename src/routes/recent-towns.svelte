@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { IconMappings, TownForecast } from '$lib/api';
+	import type { IconMappings, TownForecast } from '$lib/types';
 	import { formatTemperature, getDayIconUrl } from '$lib/forecast';
 
 	interface Props {

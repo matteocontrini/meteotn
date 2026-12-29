@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Town } from '$lib/api';
+	import type { Town } from '$lib/types';
 	import { getCanonicalUrl, SITE_NAME, SITE_URL } from '$lib/site';
 
 	interface Props {

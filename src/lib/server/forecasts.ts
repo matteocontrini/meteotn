@@ -1,14 +1,14 @@
+import { getDateKey } from '$lib/forecast';
+import { cached } from '$lib/server/cache';
 import {
 	fetchBulletins,
 	fetchForecasts,
 	fetchIcons,
-	fetchProvinceForecasts,
-	type DayData
-} from '$lib/api';
-import { getDateKey } from '$lib/forecast';
-import { cached } from '$lib/server/cache';
+	fetchProvinceForecasts
+} from '$lib/server/meteo-report';
 import { optional } from '$lib/server/optional';
 import { getTowns } from '$lib/server/towns';
+import type { DayData } from '$lib/types';
 
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;

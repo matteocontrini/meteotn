@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Town } from '$lib/api';
+	import type { Town } from '$lib/types';
 	import { ImagePlayer } from '$lib/map/image-player.svelte';
 	import type { MapImage } from '$lib/map/layer';
 	import { AREAS, IMAGE_INTERVAL, loadImages } from '$lib/satellite/images';

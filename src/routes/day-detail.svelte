@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { DayData, HourlyForecast, IconMappings } from '$lib/api';
+	import type { DayData, HourlyForecast, IconMappings } from '$lib/types';
 	import {
 		formatDate,
 		formatDayTitle,

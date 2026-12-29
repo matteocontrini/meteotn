@@ -1,4 +1,4 @@
-import type { Town } from '$lib/api';
+import type { Town } from '$lib/types';
 import {
 	Map,
 	MercatorCoordinate,
@@ -84,7 +84,7 @@ export function getZoomLimits(map: Map, maxBounds: Bounds, maxZoom: number) {
 
 /** Zoom around the town when it is visible, otherwise around the center of the map */
 export function zoomBy(map: Map, levels: number, town: Town) {
-	const position: [number, number] = [Number(town.longitude), Number(town.latitude)];
+	const position: [number, number] = [town.longitude, town.latitude];
 	const around = map.getBounds().contains(position) ? position : map.getCenter();
 	map.zoomTo(map.getZoom() + levels, { around });
 }

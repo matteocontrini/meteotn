@@ -1,6 +1,6 @@
 <script lang="ts" generics="T extends MapImage">
 	import { pushState } from '$app/navigation';
-	import type { Town } from '$lib/api';
+	import type { Town } from '$lib/types';
 	import { getDateKey, formatHour } from '$lib/forecast';
 	import { createMap, getZoomLimits, zoomBy } from '$lib/map/create-map';
 	import type { ImagePlayer } from '$lib/map/image-player.svelte';

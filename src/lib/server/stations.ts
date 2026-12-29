@@ -1,4 +1,4 @@
-import type { Town } from '$lib/api';
+import type { Town } from '$lib/types';
 import { cached } from '$lib/server/cache';
 import { fetchJson } from '$lib/server/fetch-json';
 

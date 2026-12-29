@@ -1,4 +1,4 @@
-import type { ProvinceForecast, Town, TownForecast } from '$lib/api';
+import type { ProvinceForecast, Town, TownForecast } from '$lib/types';
 import { getDateKey } from '$lib/forecast';
 import { getReliefPosition } from '$lib/map/relief';
 import { DEFAULT_TOWN_SLUG } from '$lib/site';

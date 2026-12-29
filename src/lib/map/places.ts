@@ -1,4 +1,4 @@
-import type { Town } from '$lib/api';
+import type { Town } from '$lib/types';
 import type {
 	ExpressionSpecification,
 	FilterSpecification,
@@ -98,7 +98,7 @@ export function setPlaces(map: Map, layers: LayerSpecification[], town: Town) {
 		{
 			kind: 'town',
 			name: town.name,
-			coordinates: [Number(town.longitude), Number(town.latitude)]
+			coordinates: [town.longitude, town.latitude]
 		}
 	];
 	if (town.name !== TRENTO.name) places.push(TRENTO);

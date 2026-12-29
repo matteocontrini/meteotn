@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import type { DayData, IconMappings } from '$lib/api';
+	import type { DayData, IconMappings } from '$lib/types';
 	import {
 		formatDate,
 		formatDayTitle,

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Town } from '$lib/api';
+	import type { Town } from '$lib/types';
 	import { ImagePlayer } from '$lib/map/image-player.svelte';
 	import { getLegendGradient } from '$lib/radar/colors';
 	import { loadRadarAndForecast, selectImages } from '$lib/radar/forecast';

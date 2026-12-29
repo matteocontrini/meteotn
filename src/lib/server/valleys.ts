@@ -1,4 +1,4 @@
-import type { Town } from '$lib/api';
+import type { Town } from '$lib/types';
 import { createTownSlug } from '$lib/slug';
 
 const VALLEYS: Record<string, string[]> = {

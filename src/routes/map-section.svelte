@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Town } from '$lib/api';
+	import type { Town } from '$lib/types';
 	import { onMount, type Component } from 'svelte';
 
 	interface Props {

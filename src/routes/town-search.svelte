@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { beforeNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import type { Town } from '$lib/api';
+	import type { Town } from '$lib/types';
 	import { getRecentTowns } from '$lib/recent-towns';
 	import ArrowIcon from './arrow-icon.svelte';
 
