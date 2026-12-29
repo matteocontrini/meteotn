@@ -128,8 +128,10 @@
 								{#each links as { name, url }, index (url)}
 									{index > 0 ? ', ' : ''}<a
 										href={url}
-										class="font-semibold underline underline-offset-2 hover:text-rain">{name}</a
+										class="font-semibold underline underline-offset-2 hover:text-rain"
 									>
+										{name}
+									</a>
 								{/each}
 								{#if note}
 									<span class="block text-[15px] text-muted">{note}</span>
@@ -137,8 +139,10 @@
 								{#if isCreativeCommons}
 									<a
 										href="https://creativecommons.org/licenses/by/4.0/deed.it"
-										class="block w-fit text-[15px] text-muted hover:text-rain">CC BY 4.0</a
+										class="block w-fit text-[15px] text-muted hover:text-rain"
 									>
+										CC BY 4.0
+									</a>
 								{/if}
 							</dd>
 						</div>

@@ -9,11 +9,13 @@
 	<p class="text-pretty">
 		Progetto non affiliato con <a
 			href="https://www.meteotrentino.it/"
-			class="text-ink underline underline-offset-2 hover:text-rain">Meteo Trentino</a
-		>.<br />Dati: Provincia autonoma di Trento e
-		<a href={resolve('/fonti')} class="text-ink underline underline-offset-2 hover:text-rain"
-			>altre fonti</a
-		>.
+			class="text-ink underline underline-offset-2 hover:text-rain"
+		>
+			Meteo Trentino
+		</a>.<br />Dati: Provincia autonoma di Trento e
+		<a href={resolve('/fonti')} class="text-ink underline underline-offset-2 hover:text-rain">
+			altre fonti
+		</a>.
 	</p>
 
 	<div class="flex shrink-0 flex-wrap items-center justify-between gap-x-6">

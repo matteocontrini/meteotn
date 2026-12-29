@@ -327,9 +327,9 @@
 					<tr class="h-10">
 						<th scope="row" class="text-left font-normal text-muted">Temperatura</th>
 						{#each hours as hour, index (hour.time)}
-							<td class={['text-[21px] font-semibold', getDividerClass(index)]}
-								>{formatTemperature(hour.temperature)}</td
-							>
+							<td class={['text-[21px] font-semibold', getDividerClass(index)]}>
+								{formatTemperature(hour.temperature)}
+							</td>
 						{/each}
 					</tr>
 					<tr class="h-10">

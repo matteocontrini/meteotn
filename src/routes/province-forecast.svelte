@@ -116,12 +116,14 @@
 						>
 							<span
 								class="text-center text-xs leading-[1.15] font-semibold whitespace-pre md:hidden"
-								>{phoneLabel}</span
 							>
+								{phoneLabel}
+							</span>
 							<span
 								class="hidden text-center text-sm leading-[1.15] font-semibold whitespace-pre md:inline lg:text-[15px]"
-								>{label}</span
 							>
+								{label}
+							</span>
 							<span class="flex items-center gap-0.5 md:gap-1">
 								<img
 									src={getDayIconUrl(icons, forecast.skyCondition)}

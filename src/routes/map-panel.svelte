@@ -245,16 +245,20 @@
 					disabled={!zoomLimits.canZoomIn}
 					onmousedown={keepFocus}
 					onclick={() => map && zoomBy(map, 1, town)}
-					class="size-11 cursor-pointer disabled:cursor-default disabled:opacity-35">+</button
+					class="size-11 cursor-pointer disabled:cursor-default disabled:opacity-35"
 				>
+					+
+				</button>
 				<button
 					type="button"
 					aria-label="Riduci lo zoom"
 					disabled={!zoomLimits.canZoomOut}
 					onmousedown={keepFocus}
 					onclick={() => map && zoomBy(map, -1, town)}
-					class="size-11 cursor-pointer disabled:cursor-default disabled:opacity-35">−</button
+					class="size-11 cursor-pointer disabled:cursor-default disabled:opacity-35"
 				>
+					−
+				</button>
 			</div>
 		{:else if !hasMapError}
 			<button

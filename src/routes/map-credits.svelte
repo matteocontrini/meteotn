@@ -81,16 +81,18 @@
 					{#each links as { name, url }, index (url)}
 						{index > 0 ? ', ' : ''}<a
 							href={url}
-							class="underline underline-offset-2 hover:text-rain">{name}</a
+							class="underline underline-offset-2 hover:text-rain"
 						>
+							{name}
+						</a>
 					{/each}
 				</dd>
 			{/each}
 		</dl>
 		<p class="mt-2.5 border-t border-hairline pt-2.5">
-			<a href={resolve('/fonti')} class="underline underline-offset-2 hover:text-rain"
-				>Fonti dei dati</a
-			>
+			<a href={resolve('/fonti')} class="underline underline-offset-2 hover:text-rain">
+				Fonti dei dati
+			</a>
 		</p>
 	</div>
 </div>
