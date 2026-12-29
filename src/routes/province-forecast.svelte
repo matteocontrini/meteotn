@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import type { DayData, IconMappings } from '$lib/types';
+	import type { DayData, IconMappings } from '#lib/types.ts';
 	import {
 		formatDate,
 		formatDayTitle,
@@ -8,10 +8,10 @@
 		formatTemperature,
 		getDayIconUrl,
 		isToday
-	} from '$lib/forecast';
-	import { RELIEF_ASPECT_RATIO } from '$lib/map/relief';
-	import type { ProvinceDay } from '$lib/server/province';
-	import { getTownPath } from '$lib/town-path';
+	} from '#lib/forecast.ts';
+	import { RELIEF_ASPECT_RATIO } from '#lib/map/relief.ts';
+	import type { ProvinceDay } from '#lib/server/province.ts';
+	import { getTownRoute } from '#lib/town-path.ts';
 	import ArrowIcon from './arrow-icon.svelte';
 
 	interface Props {
@@ -106,7 +106,7 @@
 				>
 					{#each province.places as { slug, label, phoneLabel, isDesktopOnly, x, y, forecast } (slug)}
 						<a
-							href={resolve(getTownPath(slug, day.date))}
+							href={resolve(getTownRoute(day.date), { town: slug })}
 							class={[
 								'place absolute -translate-1/2 flex-col items-center leading-[1.15] whitespace-nowrap hover:text-rain',
 								isDesktopOnly ? 'hidden md:flex' : 'flex'
@@ -196,11 +196,11 @@
 
 <style>
 	.relief {
-		background-image: url('$lib/assets/relief-light.webp');
+		background-image: url('#lib/assets/relief-light.webp');
 	}
 
 	:global(.dark) .relief {
-		background-image: url('$lib/assets/relief-dark.webp');
+		background-image: url('#lib/assets/relief-dark.webp');
 	}
 
 	.place {

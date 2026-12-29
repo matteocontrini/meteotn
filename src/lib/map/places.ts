@@ -1,8 +1,9 @@
-import type { Town } from '$lib/types';
+import type { Town } from '#lib/types.ts';
 import type {
 	ExpressionSpecification,
 	FilterSpecification,
 	GeoJSONSource,
+	GeoJSONSourceSpecification,
 	LayerSpecification,
 	Map
 } from 'maplibre-gl';
@@ -25,7 +26,7 @@ const COLORS: Record<MapTheme, { border: string; text: string; halo: string }> =
 export function addBorder(map: Map, beforeId: string) {
 	map.addSource('trentino', {
 		type: 'geojson',
-		data: trentino as GeoJSON.Polygon
+		data: trentino as GeoJSONSourceSpecification['data']
 	});
 	const layers = [
 		{ id: 'trentino-halo', opacity: 0.7 },

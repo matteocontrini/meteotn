@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { ALERTS_URL } from '$lib/alerts';
-	import { SITE_NAME, SITE_URL } from '$lib/site';
+	import { ALERTS_URL } from '#lib/alerts.ts';
+	import { SITE_NAME, SITE_URL } from '#lib/site.ts';
 	import {
 		getEumetsat,
 		ISTAT,
@@ -10,7 +10,7 @@
 		OPEN_MAP_TILES,
 		OPEN_STREET_MAP,
 		type SourceLink
-	} from '$lib/sources';
+	} from '#lib/sources.ts';
 	import HomeLink from '../home-link.svelte';
 	import PageFooter from '../page-footer.svelte';
 

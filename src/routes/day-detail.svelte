@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { DayData, HourlyForecast, IconMappings } from '$lib/types';
+	import type { DayData, HourlyForecast, IconMappings } from '#lib/types.ts';
 	import {
 		formatDate,
 		formatDayTitle,
@@ -12,7 +12,7 @@
 		getRainDrops,
 		isCurrentTimeSlot,
 		SLOT_HOURS
-	} from '$lib/forecast';
+	} from '#lib/forecast.ts';
 	import { curveMonotoneX, line } from 'd3-shape';
 	import DropIcon from './drop-icon.svelte';
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ALERTS_URL, type Alert, type AlertLevel } from '$lib/alerts';
+	import { ALERTS_URL, type Alert, type AlertLevel } from '#lib/alerts.ts';
 	import ArrowIcon from './arrow-icon.svelte';
 
 	interface Props {

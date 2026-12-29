@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { formatDate, formatHour } from '$lib/forecast';
-	import type { RulerScale, RulerTick } from '$lib/map/ruler-scale';
+	import { formatDate, formatHour } from '#lib/forecast.ts';
+	import type { RulerScale, RulerTick } from '#lib/map/ruler-scale.ts';
 
 	interface Props {
 		/** Times of the images, in order. The ruler stops only there. */

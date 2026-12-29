@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import type { SourceLink } from '$lib/sources';
+	import type { SourceLink } from '#lib/sources.ts';
 
 	export interface MapSource {
 		label: string;
@@ -9,7 +9,7 @@
 
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { ISTAT, OPEN_FREE_MAP, OPEN_MAP_TILES, OPEN_STREET_MAP } from '$lib/sources';
+	import { ISTAT, OPEN_FREE_MAP, OPEN_MAP_TILES, OPEN_STREET_MAP } from '#lib/sources.ts';
 
 	interface Props {
 		/** Sources of the images on the map */

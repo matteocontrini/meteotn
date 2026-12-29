@@ -1,7 +1,7 @@
-import { createTownSlug } from '$lib/slug';
-import { fetchDays, getIcons } from '$lib/server/forecasts';
-import * as logger from '$lib/server/logger';
-import { getTowns } from '$lib/server/towns';
+import { createTownSlug } from '#lib/slug.ts';
+import { fetchDays, getIcons } from '#lib/server/forecasts.ts';
+import * as logger from '#lib/server/logger.ts';
+import { getTowns } from '#lib/server/towns.ts';
 import { error, redirect } from '@sveltejs/kit';
 
 const SUNSHINE_COOKIE = 'sunshine';

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { IconMappings, TownForecast } from '$lib/types';
-	import { formatTemperature, getDayIconUrl } from '$lib/forecast';
+	import type { IconMappings, TownForecast } from '#lib/types.ts';
+	import { formatTemperature, getDayIconUrl } from '#lib/forecast.ts';
 
 	interface Props {
 		towns: { slug: string; name: string; forecast: TownForecast | null }[];

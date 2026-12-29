@@ -10,7 +10,8 @@
 	let { children } = $props();
 
 	// Count client-side navigations. The GoatCounter script counts only the first page
-	afterNavigate(({ from, to, type }) => {
+	afterNavigate(({ from, to, type, shallow }) => {
+		if (shallow && type === 'goto') return;
 		if (type === 'enter' || from?.url.pathname === to?.url.pathname) return;
 		if (window.goatcounter?.no_onload) return;
 

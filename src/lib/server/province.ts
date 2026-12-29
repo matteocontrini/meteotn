@@ -1,7 +1,7 @@
-import type { ProvinceForecast, Town, TownForecast } from '$lib/types';
-import { getDateKey } from '$lib/forecast';
-import { getReliefPosition } from '$lib/map/relief';
-import { DEFAULT_TOWN_SLUG } from '$lib/site';
+import type { ProvinceForecast, Town, TownForecast } from '#lib/types.ts';
+import { getDateKey } from '#lib/forecast.ts';
+import { getReliefPosition } from '#lib/map/relief.ts';
+import { DEFAULT_TOWN_SLUG } from '#lib/site.ts';
 
 type MapTown = {
 	slug: string;

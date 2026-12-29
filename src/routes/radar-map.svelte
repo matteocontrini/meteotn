@@ -1,11 +1,11 @@
 <script lang="ts">
-	import type { Town } from '$lib/types';
-	import { ImagePlayer } from '$lib/map/image-player.svelte';
-	import { getLegendGradient } from '$lib/radar/colors';
-	import { loadRadarAndForecast, selectImages } from '$lib/radar/forecast';
-	import { IMAGE_INTERVAL, type RadarImage } from '$lib/radar/images';
-	import { RadarLayer } from '$lib/radar/layer';
-	import { METEO_SWISS, METEO_TRENTINO_RADAR } from '$lib/sources';
+	import type { Town } from '#lib/types.ts';
+	import { ImagePlayer } from '#lib/map/image-player.svelte.ts';
+	import { getLegendGradient } from '#lib/radar/colors.ts';
+	import { loadRadarAndForecast, selectImages } from '#lib/radar/forecast.ts';
+	import { IMAGE_INTERVAL, type RadarImage } from '#lib/radar/images.ts';
+	import { RadarLayer } from '#lib/radar/layer.ts';
+	import { METEO_SWISS, METEO_TRENTINO_RADAR } from '#lib/sources.ts';
 	import { mode } from 'mode-watcher';
 	import type { MapSource } from './map-credits.svelte';
 	import MapPanel from './map-panel.svelte';

@@ -1,5 +1,5 @@
-import { getTowns } from '$lib/server/towns';
-import { getCanonicalUrl, SITE_URL } from '$lib/site';
+import { getTowns } from '#lib/server/towns.ts';
+import { getCanonicalUrl, SITE_URL } from '#lib/site.ts';
 import type { RequestHandler } from './$types';
 
 const DAY = 24 * 60 * 60;

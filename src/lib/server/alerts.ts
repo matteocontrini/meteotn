@@ -1,5 +1,5 @@
-import { ALERT_LEVELS, type Alert, type AlertLevel } from '$lib/alerts';
-import { cached } from '$lib/server/cache';
+import { ALERT_LEVELS, type Alert, type AlertLevel } from '#lib/alerts.ts';
+import { cached } from '#lib/server/cache.ts';
 
 const URL = 'https://www.meteotrentino.it/wp-content/uploads/jsonfiles/allerte.json';
 const TIMEOUT = 2000;

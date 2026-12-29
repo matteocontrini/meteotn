@@ -1,10 +1,10 @@
 <script lang="ts">
-	import type { Town } from '$lib/types';
-	import { ImagePlayer } from '$lib/map/image-player.svelte';
-	import type { MapImage } from '$lib/map/layer';
-	import { AREAS, IMAGE_INTERVAL, loadImages } from '$lib/satellite/images';
-	import { NAMES_ZOOM, SatelliteLayer } from '$lib/satellite/layer';
-	import { getEumetsat } from '$lib/sources';
+	import type { Town } from '#lib/types.ts';
+	import { ImagePlayer } from '#lib/map/image-player.svelte.ts';
+	import type { MapImage } from '#lib/map/layer.ts';
+	import { AREAS, IMAGE_INTERVAL, loadImages } from '#lib/satellite/images.ts';
+	import { NAMES_ZOOM, SatelliteLayer } from '#lib/satellite/layer.ts';
+	import { getEumetsat } from '#lib/sources.ts';
 	import type { MapSource } from './map-credits.svelte';
 	import MapPanel from './map-panel.svelte';
 

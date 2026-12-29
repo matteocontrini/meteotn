@@ -1,4 +1,4 @@
-import type { MapImage } from '$lib/map/layer';
+import type { MapImage } from '#lib/map/layer.ts';
 
 const MINUTE = 60 * 1000;
 const HISTORY = 60 * MINUTE;

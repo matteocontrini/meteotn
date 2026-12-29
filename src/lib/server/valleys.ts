@@ -1,5 +1,5 @@
-import type { Town } from '$lib/types';
-import { createTownSlug } from '$lib/slug';
+import type { Town } from '#lib/types.ts';
+import { createTownSlug } from '#lib/slug.ts';
 
 const VALLEYS: Record<string, string[]> = {
 	'Alta Valsugana e Piné': [

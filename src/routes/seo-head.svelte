@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { Town } from '$lib/types';
-	import { getCanonicalUrl, SITE_NAME, SITE_URL } from '$lib/site';
+	import type { Town } from '#lib/types.ts';
+	import { getCanonicalUrl, SITE_NAME, SITE_URL } from '#lib/site.ts';
 
 	interface Props {
 		/** The town of the page, or undefined for the homepage */

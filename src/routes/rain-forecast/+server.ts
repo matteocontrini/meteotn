@@ -1,11 +1,10 @@
-import * as logger from '$lib/server/logger';
-import { getLatestReferenceTime } from '$lib/server/rain-forecast';
-import { json } from '@sveltejs/kit';
+import * as logger from '#lib/server/logger.ts';
+import { getLatestReferenceTime } from '#lib/server/rain-forecast.ts';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async () => {
 	try {
-		return json(
+		return Response.json(
 			{ referenceTime: await getLatestReferenceTime() },
 			{ headers: { 'cache-control': 'public, max-age=300, s-maxage=300' } }
 		);

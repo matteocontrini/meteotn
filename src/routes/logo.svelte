@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SITE_NAME } from '$lib/site';
+	import { SITE_NAME } from '#lib/site.ts';
 	import type { ClassValue } from 'svelte/elements';
 
 	interface Props {

@@ -1,12 +1,12 @@
-import { isToday } from '$lib/forecast';
-import { parseRecentTowns, RECENT_TOWNS_COOKIE } from '$lib/recent-towns';
-import { getAlerts } from '$lib/server/alerts';
-import { fetchDays, getIcons, getProvinceForecasts } from '$lib/server/forecasts';
-import { optional } from '$lib/server/optional';
-import { getProvinceDay } from '$lib/server/province';
-import { getMeasurement } from '$lib/server/stations';
-import { getTowns } from '$lib/server/towns';
-import { DEFAULT_TOWN_SLUG } from '$lib/site';
+import { isToday } from '#lib/forecast.ts';
+import { parseRecentTowns, RECENT_TOWNS_COOKIE } from '#lib/recent-towns.ts';
+import { getAlerts } from '#lib/server/alerts.ts';
+import { fetchDays, getIcons, getProvinceForecasts } from '#lib/server/forecasts.ts';
+import { optional } from '#lib/server/optional.ts';
+import { getProvinceDay } from '#lib/server/province.ts';
+import { getMeasurement } from '#lib/server/stations.ts';
+import { getTowns } from '#lib/server/towns.ts';
+import { DEFAULT_TOWN_SLUG } from '#lib/site.ts';
 import { error } from '@sveltejs/kit';
 
 const MAX_OTHER_TOWNS = 4;

@@ -1,8 +1,8 @@
-import { isToday } from '$lib/forecast';
-import { getIcons, getProvinceForecasts } from '$lib/server/forecasts';
-import { optional } from '$lib/server/optional';
-import { getTowns } from '$lib/server/towns';
-import { getValleys } from '$lib/server/valleys';
+import { isToday } from '#lib/forecast.ts';
+import { getIcons, getProvinceForecasts } from '#lib/server/forecasts.ts';
+import { optional } from '#lib/server/optional.ts';
+import { getTowns } from '#lib/server/towns.ts';
+import { getValleys } from '#lib/server/valleys.ts';
 
 export const load = async () => {
 	const [icons, towns, forecasts] = await Promise.all([

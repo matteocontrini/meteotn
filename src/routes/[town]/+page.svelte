@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { afterNavigate, replaceState } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { getDateKey } from '$lib/forecast';
-	import { addRecentTown } from '$lib/recent-towns';
-	import { startRefresh } from '$lib/refresh';
-	import { DAY_PARAMETER } from '$lib/town-path';
+	import { getDateKey } from '#lib/forecast.ts';
+	import { addRecentTown } from '#lib/recent-towns.ts';
+	import { startRefresh } from '#lib/refresh.ts';
+	import { DAY_PARAMETER } from '#lib/town-path.ts';
 	import { onMount, tick, untrack } from 'svelte';
 	import DayDetail from '../day-detail.svelte';
 	import HomeLink from '../home-link.svelte';
@@ -20,14 +20,20 @@
 
 	let selectedDayIndex = $state(untrack(getInitialDayIndex));
 
-	afterNavigate(async () => {
+	afterNavigate(async ({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
 		addRecentTown(town.slug);
 
 		if (page.url.searchParams.has(DAY_PARAMETER)) {
 			// The router is not ready yet when this is the first page
 			await tick();
 			// Remove the day, because the URL doesn't follow the selected day
-			replaceState(resolve('/[town]', { town: town.slug }), page.state);
+			void goto(resolve('/[town]', { town: town.slug }), {
+				shallow: true,
+				replace: true,
+				state: page.state
+			});
 		}
 	});
 
@@ -62,11 +68,13 @@
 	<main>
 		<div class="mt-5 md:mt-8">
 			<WeekChart {days} {icons} {showSunshine} bind:selectedDayIndex />
+
 			<DayDetail {days} {icons} {selectedDayIndex} />
 		</div>
 
 		<div class="mt-8 grid gap-8 md:mt-10 lg:grid-cols-2 lg:gap-5">
 			<MapSection title="Radar e previsione" {town} load={() => import('../radar-map.svelte')} />
+
 			<MapSection title="Satellite" {town} load={() => import('../satellite-map.svelte')} />
 		</div>
 	</main>

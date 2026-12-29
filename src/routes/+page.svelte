@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { invalidateAll } from '$app/navigation';
-	import { addRecentTown, importStoredTowns } from '$lib/recent-towns';
-	import { startRefresh } from '$lib/refresh';
+	import { refreshAll } from '$app/navigation';
+	import { addRecentTown, importStoredTowns } from '#lib/recent-towns.ts';
+	import { startRefresh } from '#lib/refresh.ts';
 	import { onMount } from 'svelte';
 	import AlertBanner from './alert-banner.svelte';
 	import AlertStatus from './alert-status.svelte';
@@ -21,7 +21,7 @@
 	let pendingChanges = $state(0);
 
 	onMount(() => {
-		if (importStoredTowns().length > 0) void invalidateAll();
+		if (importStoredTowns().length > 0) void refreshAll();
 		return startRefresh();
 	});
 
@@ -30,7 +30,7 @@
 		addRecentTown(slug);
 		pendingChanges += 1;
 		try {
-			await invalidateAll();
+			await refreshAll();
 		} finally {
 			pendingChanges -= 1;
 		}

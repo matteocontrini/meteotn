@@ -1,6 +1,6 @@
-import { AREAS, IMAGE_INTERVAL, type Area } from '$lib/satellite/images';
-import * as logger from '$lib/server/logger';
-import { fetchSatelliteImage } from '$lib/server/satellite';
+import { AREAS, IMAGE_INTERVAL, type Area } from '#lib/satellite/images.ts';
+import * as logger from '#lib/server/logger.ts';
+import { fetchSatelliteImage } from '#lib/server/satellite.ts';
 import type { RequestHandler } from './$types';
 
 const HOUR = 60 * 60;

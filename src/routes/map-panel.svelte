@@ -1,12 +1,12 @@
 <script lang="ts" generics="T extends MapImage">
-	import { pushState } from '$app/navigation';
-	import type { Town } from '$lib/types';
-	import { getDateKey, formatHour } from '$lib/forecast';
-	import { createMap, getZoomLimits, zoomBy } from '$lib/map/create-map';
-	import type { ImagePlayer } from '$lib/map/image-player.svelte';
-	import type { Bounds, MapImage } from '$lib/map/layer';
-	import { setPlaces, setPlacesTheme, setPlacesVisible } from '$lib/map/places';
-	import { setMapTheme, type MapTheme } from '$lib/map/theme';
+	import { goto } from '$app/navigation';
+	import type { Town } from '#lib/types.ts';
+	import { getDateKey, formatHour } from '#lib/forecast.ts';
+	import { createMap, getZoomLimits, zoomBy } from '#lib/map/create-map.ts';
+	import type { ImagePlayer } from '#lib/map/image-player.svelte.ts';
+	import type { Bounds, MapImage } from '#lib/map/layer.ts';
+	import { setPlaces, setPlacesTheme, setPlacesVisible } from '#lib/map/places.ts';
+	import { setMapTheme, type MapTheme } from '#lib/map/theme.ts';
 	import type { LayerSpecification, Map } from 'maplibre-gl';
 	import { onMount, tick, untrack, type Snippet } from 'svelte';
 	import LoadingLabel from './loading-label.svelte';
@@ -177,7 +177,8 @@
 	function expand() {
 		void player.requestHistory();
 		// Add a history entry, so that the back button closes the map
-		pushState('', {});
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- the URL stays the same
+		void goto('', { shallow: true });
 		isExpanded = true;
 		areCreditsOpen = false;
 	}

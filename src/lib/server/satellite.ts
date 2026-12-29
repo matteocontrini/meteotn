@@ -1,4 +1,4 @@
-import { AREAS, IMAGE_INTERVAL, type Area } from '$lib/satellite/images';
+import { AREAS, IMAGE_INTERVAL, type Area } from '#lib/satellite/images.ts';
 
 const BASE_URL = 'https://view.eumetsat.int/geoserver';
 const TIMEOUT = 10_000;

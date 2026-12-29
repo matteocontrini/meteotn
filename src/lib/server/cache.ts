@@ -1,5 +1,5 @@
 import { getCache, waitUntil } from '@vercel/functions';
-import * as logger from '$lib/server/logger';
+import * as logger from '#lib/server/logger.ts';
 
 const DAY = 24 * 60 * 60;
 

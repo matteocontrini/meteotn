@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { beforeNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import type { Town } from '$lib/types';
-	import { getRecentTowns } from '$lib/recent-towns';
+	import type { Town } from '#lib/types.ts';
+	import { getRecentTowns } from '#lib/recent-towns.ts';
 	import ArrowIcon from './arrow-icon.svelte';
 
 	interface Props {
@@ -100,7 +100,9 @@
 		goto(resolve('/[town]', { town: slug }));
 	}
 
-	beforeNavigate(() => {
+	beforeNavigate(({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
 		close();
 		inputElement.blur();
 	});

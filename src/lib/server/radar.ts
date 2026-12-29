@@ -1,4 +1,4 @@
-import { IMAGE_BOUNDS, IMAGE_INTERVAL, IMAGE_SIZE } from '$lib/radar/images';
+import { IMAGE_BOUNDS, IMAGE_INTERVAL, IMAGE_SIZE } from '#lib/radar/images.ts';
 
 const NO_DATA = 255;
 const TIMEOUT = 10_000;

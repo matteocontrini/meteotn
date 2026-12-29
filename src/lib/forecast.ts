@@ -1,5 +1,5 @@
 import { TZDate } from '@date-fns/tz';
-import type { DayData, HourlyForecast, IconMappings } from '$lib/types';
+import type { DayData, HourlyForecast, IconMappings } from '#lib/types.ts';
 
 const TIME_ZONE = 'Europe/Rome';
 const ICONS_URL = 'https://meteo.report/images/icons';

@@ -1,4 +1,4 @@
-import * as logger from '$lib/server/logger';
+import * as logger from '#lib/server/logger.ts';
 
 /** Return a fallback when data that the page can do without is not available */
 export async function optional<T, F>(name: string, value: Promise<T>, fallback: F): Promise<T | F> {

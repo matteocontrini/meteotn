@@ -1,6 +1,6 @@
-import { RUN_INTERVAL } from '$lib/radar/forecast';
-import * as logger from '$lib/server/logger';
-import { fetchRainForecast } from '$lib/server/rain-forecast';
+import { RUN_INTERVAL } from '#lib/radar/forecast.ts';
+import * as logger from '#lib/server/logger.ts';
+import { fetchRainForecast } from '#lib/server/rain-forecast.ts';
 import { gzipSync } from 'node:zlib';
 import type { RequestHandler } from './$types';
 

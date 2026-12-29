@@ -1,6 +1,6 @@
-import type { Town } from '$lib/types';
-import { cached } from '$lib/server/cache';
-import { fetchJson } from '$lib/server/fetch-json';
+import type { Town } from '#lib/types.ts';
+import { cached } from '#lib/server/cache.ts';
+import { fetchJson } from '#lib/server/fetch-json.ts';
 
 const BASE_URL = 'https://archivio.meteotrentino.it/share';
 const TIMEOUT = 2000;

@@ -1,6 +1,6 @@
-import { IMAGE_INTERVAL } from '$lib/radar/images';
-import * as logger from '$lib/server/logger';
-import { fetchRadarImage } from '$lib/server/radar';
+import { IMAGE_INTERVAL } from '#lib/radar/images.ts';
+import * as logger from '#lib/server/logger.ts';
+import { fetchRadarImage } from '#lib/server/radar.ts';
 import { gzipSync } from 'node:zlib';
 import type { RequestHandler } from './$types';
 

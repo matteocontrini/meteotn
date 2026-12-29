@@ -1,7 +1,7 @@
 import { read } from '$app/server';
-import { MIN_DBZ, rainToDbz, toPixelValue } from '$lib/radar/colors';
-import { FORECAST_HOURS, RUN_INTERVAL } from '$lib/radar/forecast';
-import { IMAGE_SIZE } from '$lib/radar/images';
+import { MIN_DBZ, rainToDbz, toPixelValue } from '#lib/radar/colors.ts';
+import { FORECAST_HOURS, RUN_INTERVAL } from '#lib/radar/forecast.ts';
+import { IMAGE_SIZE } from '#lib/radar/images.ts';
 import { gunzipSync } from 'node:zlib';
 import { cached } from './cache';
 import gridUrl from './rain-forecast-grid.bin.gz?url';

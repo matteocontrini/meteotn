@@ -1,4 +1,4 @@
-import type { Bounds, MapImage } from '$lib/map/layer';
+import type { Bounds, MapImage } from '#lib/map/layer.ts';
 
 const MINUTE = 60 * 1000;
 const HISTORY = 360 * MINUTE;

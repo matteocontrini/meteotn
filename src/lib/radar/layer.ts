@@ -1,4 +1,4 @@
-import type { ImageLayer } from '$lib/map/layer';
+import type { ImageLayer } from '#lib/map/layer.ts';
 import type { CustomLayerInterface, CustomRenderMethodInput, Map } from 'maplibre-gl';
 import { createColorTable, MIN_DBZ, toPixelValue } from './colors';
 import { FORECAST_BOUNDS, IMAGE_BOUNDS, IMAGE_SIZE, type RadarImage } from './images';

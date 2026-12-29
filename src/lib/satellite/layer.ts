@@ -1,5 +1,5 @@
-import type { ImageLayer, MapImage } from '$lib/map/layer';
-import { SATELLITE_BORDER } from '$lib/map/theme';
+import type { ImageLayer, MapImage } from '#lib/map/layer.ts';
+import { SATELLITE_BORDER } from '#lib/map/theme.ts';
 import type { FilterSpecification, Map } from 'maplibre-gl';
 import { AREAS, getImageUrl, preloadImage, type Area } from './images';
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ALERTS_URL } from '$lib/alerts';
+	import { ALERTS_URL } from '#lib/alerts.ts';
 
 	interface Props {
 		/** False when the source of the alerts is not available */

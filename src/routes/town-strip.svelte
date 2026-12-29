@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import type { DayData, IconMappings, Town } from '$lib/types';
+	import type { DayData, IconMappings, Town } from '#lib/types.ts';
 	import {
 		formatDate,
 		formatHour,
@@ -11,9 +11,9 @@
 		getLocalHour,
 		isToday,
 		SLOT_HOURS
-	} from '$lib/forecast';
-	import type { Measurement } from '$lib/server/stations';
-	import { getTownPath } from '$lib/town-path';
+	} from '#lib/forecast.ts';
+	import type { Measurement } from '#lib/server/stations.ts';
+	import { getTownRoute } from '#lib/town-path.ts';
 	import { curveMonotoneX, line } from 'd3-shape';
 	import ArrowIcon from './arrow-icon.svelte';
 	import LoadingLabel from './loading-label.svelte';
@@ -66,7 +66,7 @@
 
 {#snippet fullForecast(className: string)}
 	<a
-		href={resolve(getTownPath(town.slug))}
+		href={resolve('/[town]', { town: town.slug })}
 		class={[
 			'min-h-12 shrink-0 items-center justify-center gap-2.5 rounded-[10px] bg-ink px-5 font-semibold whitespace-nowrap text-on-ink hover:bg-ink/85',
 			className
@@ -132,7 +132,7 @@
 				{@const { skyCondition, temperatureMaximum, temperatureMinimum, rainFall } =
 					day.dailyForecast}
 				<a
-					href={resolve(getTownPath(town.slug, day.date))}
+					href={resolve(getTownRoute(day.date), { town: town.slug })}
 					class={[
 						'flex flex-col items-center whitespace-nowrap hover:bg-rain/7',
 						{ 'border-l border-day-line': index > 0 }

@@ -1,5 +1,5 @@
-import { fetchJson } from '$lib/server/fetch-json';
-import { createTownSlug } from '$lib/slug';
+import { fetchJson } from '#lib/server/fetch-json.ts';
+import { createTownSlug } from '#lib/slug.ts';
 import type {
 	Bulletin,
 	DayForecast,
@@ -7,7 +7,7 @@ import type {
 	IconMappings,
 	ProvinceForecast,
 	Town
-} from '$lib/types';
+} from '#lib/types.ts';
 import { parseISO } from 'date-fns/parseISO';
 import { tz } from '@date-fns/tz';
 

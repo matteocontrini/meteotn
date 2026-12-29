@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { formatDate, formatTemperature, getDayIconUrl } from '$lib/forecast';
-	import { startRefresh } from '$lib/refresh';
-	import { SITE_NAME, SITE_URL } from '$lib/site';
+	import { formatDate, formatTemperature, getDayIconUrl } from '#lib/forecast.ts';
+	import { startRefresh } from '#lib/refresh.ts';
+	import { SITE_NAME, SITE_URL } from '#lib/site.ts';
 	import { onMount } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import HomeLink from '../home-link.svelte';

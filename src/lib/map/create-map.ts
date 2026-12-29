@@ -1,4 +1,4 @@
-import type { Town } from '$lib/types';
+import type { Town } from '#lib/types.ts';
 import {
 	Map,
 	MercatorCoordinate,
