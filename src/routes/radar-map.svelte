@@ -2,7 +2,7 @@
 	import type { Town } from '$lib/api';
 	import { getLegendGradient } from '$lib/radar/colors';
 	import { loadRadarAndForecast, selectImages } from '$lib/radar/forecast';
-	import { IMAGE_INTERVAL } from '$lib/radar/images';
+	import { IMAGE_INTERVAL, type RadarImage } from '$lib/radar/images';
 	import { RadarLayer } from '$lib/radar/layer';
 	import { mode } from 'mode-watcher';
 	import MapPanel from './map-panel.svelte';
@@ -17,6 +17,11 @@
 	let isDark = $derived(mode.current === 'dark');
 
 	$effect(() => layer.setDark(isDark));
+
+	function getMissing(images: RadarImage[]): string | null {
+		if (!images.some(({ isForecast }) => isForecast)) return 'Previsione';
+		return images.every(({ isForecast }) => isForecast) ? 'Radar' : null;
+	}
 </script>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- the links go to other sites -->
@@ -32,6 +37,7 @@
 	maxZoom={12}
 	load={loadRadarAndForecast}
 	filter={selectImages}
+	{getMissing}
 >
 	{#snippet credits()}
 		<a href="https://www.meteotrentino.it">Meteo Trentino</a>,

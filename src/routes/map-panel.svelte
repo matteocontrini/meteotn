@@ -43,6 +43,8 @@
 		hasLazyHistory?: boolean;
 		/** Select the images to show */
 		filter?: (images: T[]) => T[];
+		/** Get the name of the data that is not in the images, for example when a source fails */
+		getMissing?: (images: T[]) => string | null;
 		credits: Snippet;
 		legend?: Snippet;
 	}
@@ -61,6 +63,7 @@
 		load,
 		hasLazyHistory = false,
 		filter = (images) => images,
+		getMissing = () => null,
 		credits,
 		legend
 	}: Props = $props();
@@ -83,6 +86,8 @@
 	let isPlaying = $state(false);
 	let playbackPosition = $state<number | null>(null);
 	let hasError = $state(false);
+	/** Whether the first update has finished */
+	let hasUpdated = $state(false);
 	let isLoadingHistory = $state(false);
 	// Don't use page.state, because SvelteKit clears it when the page refreshes the forecast
 	let isExpanded = $state(false);
@@ -103,6 +108,7 @@
 	let latest = $derived(getLatest(images));
 	let end = $derived(stops[stops.length - 1] ?? 0);
 	let isForecast = $derived(images.some((image) => image.time === time && image.isForecast));
+	let missing = $derived(hasUpdated && images.length > 0 ? getMissing(images) : null);
 	let minutesAgo = $derived(Math.max(0, Math.floor((now - time) / MINUTE)));
 
 	$effect(() => layer.setIndex(Math.max(0, stops.indexOf(time))));
@@ -211,6 +217,7 @@
 			.catch((error) => console.error(error))
 			.finally(() => {
 				hasError = images.length === 0;
+				hasUpdated = true;
 				pendingUpdate = null;
 			});
 		return pendingUpdate;
@@ -461,6 +468,27 @@
 
 		{#if isLoadingHistory}
 			<LoadingLabel class="top-3 left-3" />
+		{/if}
+
+		{#if missing}
+			<p
+				role="status"
+				class="pointer-events-none absolute top-3 left-3 z-10 flex h-11 items-center gap-2 rounded-[10px] bg-raised pr-3.5 pl-3 text-[15px] leading-4 shadow-md @md:h-9"
+			>
+				<svg
+					aria-hidden="true"
+					viewBox="0 0 18 18"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.8"
+					stroke-linecap="round"
+					class="size-[18px] shrink-0"
+				>
+					<circle cx="9" cy="9" r="7.2" />
+					<path d="M9 5.2v4.4M9 12.6v.1" />
+				</svg>
+				<span>{missing} <br class="@md:hidden" />non disponibile</span>
+			</p>
 		{/if}
 
 		<div

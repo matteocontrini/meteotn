@@ -19,7 +19,7 @@ One timeline with two parts:
 - The map starts from the latest radar image.
 - The forecast starts from the first full hour after the latest radar image. The rain can change suddenly at that point, because the model doesn't start from our radar images.
 - The forecast covers all the area where the user can move the map. A smaller area has a visible edge, and looks dry outside.
-- If one of the two sources is not available, the map shows the other one.
+- If one of the two sources is not available, the map shows the other one, with the message "Previsione non disponibile" or "Radar non disponibile".
 
 ## Ruler
 
