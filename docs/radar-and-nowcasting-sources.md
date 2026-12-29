@@ -4,20 +4,20 @@ Reference of the radar, nowcast and rain forecast data for Trentino. All sources
 
 ## Summary
 
-| Source                                                     | Type                  | Data we get                | Licence      | Useful for us                                       |
-| ---------------------------------------------------------- | --------------------- | -------------------------- | ------------ | --------------------------------------------------- |
-| [Meteotrentino radar](#meteotrentino-radar)                | Radar                 | Values, 500 m, 5 min       | Not found    | **Yes, best radar data**                            |
-| [Protezione Civile (DPC)](#protezione-civile-dpc)          | Radar                 | Values, 1 km, 5 min        | CC BY-SA     | **Yes, clear licence**                              |
-| [Bolzano radar](#bolzano-radar)                            | Radar                 | Values, 500 m, 5 min       | CC0          | **Yes, values in mm/h**                             |
-| [MeteoSwiss radar](#meteoswiss-radar)                      | Radar                 | Values, 1 km, 5 min        | CC BY        | No, poor view of Trentino                           |
-| [GeoSphere Austria nowcast](#geosphere-austria-nowcast)    | Nowcast, 3 h          | Values, 1 km, 15 min       | CC BY 4.0    | Maybe, but its analysis misses rain                 |
-| [Meteotrentino + FBK nowcast](#meteotrentino--fbk-nowcast) | Nowcast, 90 min       | MP4 video                  | Not found    | Only if they give us the data                       |
-| [MeteoSwiss INCA-CH](#meteoswiss-inca-ch)                  | Nowcast, 6 h          | On request only            | CC BY        | No, data not published                              |
-| [ICON-D2 (DWD)](#icon-d2-dwd)                              | Forecast model, 48 h  | Values, about 2 km, 15 min | CC BY 4.0    | Alternative to ICON-CH1: 15 min steps, longer range |
-| [ICON-CH1 (MeteoSwiss)](#icon-ch1-meteoswiss)              | Forecast model, 33 h  | Values, 1 km, 1 h          | CC BY        | **Yes, same model as the local sites**              |
-| [meteo.report widgets](#meteoreport-widgets)               | Radar and forecast    | Images                     | Reserved     | No, use the original sources                        |
-| [Bolzano maps](#bolzano-analysis-and-forecast-maps)        | Analysis and forecast | Values, 250 m, 1 h         | CC0          | No, use the original sources                        |
-| [RainViewer](#rainviewer)                                  | Radar                 | Image tiles                | Personal use | No                                                  |
+| Source                                                     | Type                  | Data we get                | Licence                               | Useful for us                                       |
+| ---------------------------------------------------------- | --------------------- | -------------------------- | ------------------------------------- | --------------------------------------------------- |
+| [Meteotrentino radar](#meteotrentino-radar)                | Radar                 | Values, 500 m, 5 min       | CC BY 4.0, [general notes](#licences) | **Yes, best radar data**                            |
+| [Protezione Civile (DPC)](#protezione-civile-dpc)          | Radar                 | Values, 1 km, 5 min        | CC BY-SA                              | **Yes, clear licence**                              |
+| [Bolzano radar](#bolzano-radar)                            | Radar                 | Values, 500 m, 5 min       | CC0                                   | **Yes, values in mm/h**                             |
+| [MeteoSwiss radar](#meteoswiss-radar)                      | Radar                 | Values, 1 km, 5 min        | CC BY                                 | No, poor view of Trentino                           |
+| [GeoSphere Austria nowcast](#geosphere-austria-nowcast)    | Nowcast, 3 h          | Values, 1 km, 15 min       | CC BY 4.0                             | Maybe, but its analysis misses rain                 |
+| [Meteotrentino + FBK nowcast](#meteotrentino--fbk-nowcast) | Nowcast, 90 min       | MP4 video                  | Not found                             | Only if they give us the data                       |
+| [MeteoSwiss INCA-CH](#meteoswiss-inca-ch)                  | Nowcast, 6 h          | On request only            | CC BY                                 | No, data not published                              |
+| [ICON-D2 (DWD)](#icon-d2-dwd)                              | Forecast model, 48 h  | Values, about 2 km, 15 min | CC BY 4.0                             | Alternative to ICON-CH1: 15 min steps, longer range |
+| [ICON-CH1 (MeteoSwiss)](#icon-ch1-meteoswiss)              | Forecast model, 33 h  | Values, 1 km, 1 h          | CC BY                                 | **Yes, same model as the local sites**              |
+| [meteo.report widgets](#meteoreport-widgets)               | Radar and forecast    | Images                     | Reserved                              | No, use the original sources                        |
+| [Bolzano maps](#bolzano-analysis-and-forecast-maps)        | Analysis and forecast | Values, 250 m, 1 h         | CC0                                   | No, use the original sources                        |
+| [RainViewer](#rainviewer)                                  | Radar                 | Image tiles                | Personal use                          | No                                                  |
 
 ## Terms
 
@@ -40,7 +40,7 @@ The map on the [Meteotrentino homepage](https://www.meteotrentino.it/) loads the
 - **Format:** GeoTIFF, 480×480 px, 500 m, EPSG:32632, 1 byte per pixel, 233 kB
 - **Bounds (EPSG:32632):** left 549487, bottom 5031290, right 789487, top 5271290
 - **CORS:** open on GET requests. A HEAD request doesn't return the header.
-- **Licence:** not found. See [Licences](#licences).
+- **Licence:** CC BY 4.0, from the [general notes](#licences)
 
 **Values:** the pixel is an index, not only a colour. 255 means no data. The rest converts to reflectivity:
 
@@ -314,7 +314,7 @@ Rain totals over Trentino in 30 hours, from 24 December 04:00 to 25 December 202
 
 ## Licences
 
-- **Meteotrentino:** we found no licence for the radar files. Other Meteotrentino datasets on [dati.trentino.it](https://dati.trentino.it) are CC BY 4.0, but we didn't find the radar there.
+- **Meteotrentino:** the site links to the [legal notes of the Province](https://www.provincia.tn.it/Informative/Note-legali-e-crediti), which give the CC BY 4.0 licence to all the content, unless a page says otherwise. The notes don't name the radar. They exclude images from the databases of other organisations, and the radar files very likely contain [other radars](#source-radars) too. We didn't find the radar on [dati.trentino.it](https://dati.trentino.it).
 - **Bolzano:** the geocatalogue gives a CC0 licence to the radar, hail, lightning, analysis and forecast datasets, which it publishes as [WMS](#wms). The older radar API is also CC0. The records don't mention the GeoTIFF files of the website, but the radar files contain the same data.
 - **meteo.report:** the site says that data shared through the open data portals of the two provinces is CC BY 4.0, and that all other data is reserved.
 

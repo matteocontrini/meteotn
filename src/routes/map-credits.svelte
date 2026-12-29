@@ -1,12 +1,15 @@
 <script lang="ts" module>
+	import type { SourceLink } from '$lib/sources';
+
 	export interface MapSource {
 		label: string;
-		links: { name: string; url: string }[];
+		links: SourceLink[];
 	}
 </script>
 
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { ISTAT, OPEN_FREE_MAP, OPEN_MAP_TILES, OPEN_STREET_MAP } from '$lib/sources';
 
 	interface Props {
 		/** Sources of the images on the map */
@@ -16,24 +19,9 @@
 
 	let { sources, isOpen = $bindable() }: Props = $props();
 
-	const OPEN_MAP_TILES = { name: 'OpenMapTiles', url: 'https://www.openmaptiles.org/' };
-	const OPEN_STREET_MAP = {
-		name: 'OpenStreetMap',
-		url: 'https://www.openstreetmap.org/copyright'
-	};
 	const MAP_SOURCES: MapSource[] = [
-		{
-			label: 'Mappa di base',
-			links: [
-				{ name: 'OpenFreeMap', url: 'https://openfreemap.org' },
-				OPEN_MAP_TILES,
-				OPEN_STREET_MAP
-			]
-		},
-		{
-			label: 'Confini del Trentino',
-			links: [{ name: 'ISTAT', url: 'https://www.istat.it/note-legali/' }]
-		}
+		{ label: 'Mappa di base', links: [OPEN_FREE_MAP, OPEN_MAP_TILES, OPEN_STREET_MAP] },
+		{ label: 'Confini del Trentino', links: [ISTAT] }
 	];
 
 	const panelId = $props.id();

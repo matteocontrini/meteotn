@@ -4,6 +4,7 @@
 	import { loadRadarAndForecast, selectImages } from '$lib/radar/forecast';
 	import { IMAGE_INTERVAL, type RadarImage } from '$lib/radar/images';
 	import { RadarLayer } from '$lib/radar/layer';
+	import { METEO_SWISS, METEO_TRENTINO_RADAR } from '$lib/sources';
 	import { mode } from 'mode-watcher';
 	import type { MapSource } from './map-credits.svelte';
 	import MapPanel from './map-panel.svelte';
@@ -15,19 +16,8 @@
 	let { town }: Props = $props();
 
 	const sources: MapSource[] = [
-		{
-			label: 'Radar',
-			links: [{ name: 'Meteo Trentino', url: 'https://www.meteotrentino.it' }]
-		},
-		{
-			label: 'Previsione',
-			links: [
-				{
-					name: 'MeteoSvizzera',
-					url: 'https://www.meteosvizzera.admin.ch/tempo/sistemi-di-allerta-e-previsione/sistema-di-previsione-numerica-icon.html'
-				}
-			]
-		}
+		{ label: 'Radar', links: [METEO_TRENTINO_RADAR] },
+		{ label: 'Previsione', links: [METEO_SWISS] }
 	];
 
 	const layer = new RadarLayer();

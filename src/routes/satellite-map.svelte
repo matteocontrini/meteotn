@@ -2,6 +2,7 @@
 	import type { Town } from '$lib/api';
 	import { AREAS, IMAGE_INTERVAL, loadImages } from '$lib/satellite/images';
 	import { NAMES_ZOOM, SatelliteLayer } from '$lib/satellite/layer';
+	import { getEumetsat } from '$lib/sources';
 	import type { MapSource } from './map-credits.svelte';
 	import MapPanel from './map-panel.svelte';
 
@@ -12,17 +13,7 @@
 	let { town }: Props = $props();
 
 	const layer = new SatelliteLayer();
-	const sources: MapSource[] = [
-		{
-			label: 'Satellite',
-			links: [
-				{
-					name: `Dati EUMETSAT Meteosat ${new Date().getFullYear()}`,
-					url: 'https://www.eumetsat.int'
-				}
-			]
-		}
-	];
+	const sources: MapSource[] = [{ label: 'Satellite', links: [getEumetsat()] }];
 </script>
 
 <MapPanel

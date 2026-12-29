@@ -1,11 +1,22 @@
 <script lang="ts">
+	import { ALERTS_URL } from '$lib/alerts';
 	import { SITE_NAME, SITE_URL } from '$lib/site';
+	import {
+		getEumetsat,
+		ISTAT,
+		METEO_SWISS,
+		METEO_TRENTINO_RADAR,
+		OPEN_FREE_MAP,
+		OPEN_MAP_TILES,
+		OPEN_STREET_MAP,
+		type SourceLink
+	} from '$lib/sources';
 	import HomeLink from '../home-link.svelte';
 	import PageFooter from '../page-footer.svelte';
 
 	interface Source {
 		label: string;
-		links: { name: string; url: string }[];
+		links: SourceLink[];
 		note?: string;
 		isCreativeCommons?: boolean;
 	}
@@ -36,30 +47,22 @@
 				},
 				{
 					label: 'Allerte',
-					links: [{ name: 'Meteo Trentino', url: 'https://www.meteotrentino.it/' }]
+					links: [{ name: 'Meteo Trentino', url: ALERTS_URL }],
+					isCreativeCommons: true
 				},
 				{
 					label: 'Radar precipitazioni',
-					links: [{ name: 'Meteo Trentino', url: 'https://www.meteotrentino.it/dati/radar/' }]
+					links: [METEO_TRENTINO_RADAR],
+					isCreativeCommons: true
 				},
 				{
 					label: 'Mappa precipitazioni previste',
-					links: [
-						{
-							name: 'MeteoSvizzera ICON-CH1',
-							url: 'https://www.meteosvizzera.admin.ch/tempo/sistemi-di-allerta-e-previsione/sistema-di-previsione-numerica-icon.html'
-						}
-					],
+					links: [{ ...METEO_SWISS, name: 'MeteoSvizzera ICON-CH1' }],
 					isCreativeCommons: true
 				},
 				{
 					label: 'Satellite',
-					links: [
-						{
-							name: `Dati EUMETSAT Meteosat ${new Date().getFullYear()}`,
-							url: 'https://www.eumetsat.int'
-						}
-					],
+					links: [getEumetsat()],
 					isCreativeCommons: true
 				}
 			]
@@ -69,15 +72,11 @@
 			sources: [
 				{
 					label: 'Mappa di base',
-					links: [
-						{ name: 'OpenFreeMap', url: 'https://openfreemap.org' },
-						{ name: 'OpenMapTiles', url: 'https://www.openmaptiles.org/' },
-						{ name: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright' }
-					]
+					links: [OPEN_FREE_MAP, OPEN_MAP_TILES, OPEN_STREET_MAP]
 				},
 				{
 					label: 'Confini del Trentino',
-					links: [{ name: 'ISTAT', url: 'https://www.istat.it/note-legali/' }],
+					links: [ISTAT],
 					note: 'Dati modificati (confini semplificati per alleggerire la mappa)',
 					isCreativeCommons: true
 				},
@@ -85,11 +84,11 @@
 					label: 'Rilievo',
 					links: [
 						{
-							name: 'Copernicus EU-DEM',
-							url: 'https://github.com/tilezen/joerd/blob/master/docs/attribution.md'
+							name: 'Terrain Tiles',
+							url: 'https://registry.opendata.aws/terrain-tiles/'
 						}
 					],
-					note: "Prodotto con dati Copernicus finanziati dall'Unione Europea"
+					note: "Prodotto con dati Copernicus EU-DEM finanziati dall'Unione Europea"
 				}
 			]
 		}
