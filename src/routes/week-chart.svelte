@@ -150,7 +150,7 @@
 		onpointerleave={() => (hoveredIndex = null)}
 	>
 		{#each days as day, index (day.date)}
-			{@const gustLevel = getGustLevel(maxGusts[index])}
+			{const gustLevel = $derived(getGustLevel(maxGusts[index]))}
 			<button
 				type="button"
 				aria-pressed={index === selectedDayIndex}
@@ -309,7 +309,7 @@
 
 				{#each days as day, dayIndex (day.date)}
 					{#each [6, 12, 18] as hour (hour)}
-						{@const position = dayIndex * 24 + hour}
+						{const position = $derived(dayIndex * 24 + hour)}
 						<span
 							class={[
 								'absolute top-full h-[5px] w-px bg-[#6f8a96]',
@@ -346,7 +346,7 @@
 				{/if}
 
 				{#if hovered}
-					{@const { temperature, rainFall, time } = hovered.forecast}
+					{const { temperature, rainFall, time } = $derived(hovered.forecast)}
 					<div
 						class="hover-mark absolute inset-y-0 w-px bg-ink"
 						style:left={left(hovered.position)}

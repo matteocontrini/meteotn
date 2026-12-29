@@ -129,8 +129,9 @@
 			style:grid-template-columns={columns}
 		>
 			{#each days as day, index (day.date)}
-				{@const { skyCondition, temperatureMaximum, temperatureMinimum, rainFall } =
-					day.dailyForecast}
+				{const { skyCondition, temperatureMaximum, temperatureMinimum, rainFall } = $derived(
+					day.dailyForecast
+				)}
 				<a
 					href={resolve(getTownRoute(day.date), { town: town.slug })}
 					class={[

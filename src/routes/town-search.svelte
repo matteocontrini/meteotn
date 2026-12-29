@@ -171,7 +171,7 @@
 {/snippet}
 
 {#snippet resultContent(result: Town)}
-	{@const [before, match, after] = splitMatch(result.name)}
+	{const [before, match, after] = $derived(splitMatch(result.name))}
 	<span>{before}<strong class="font-bold">{match}</strong>{after}</span>
 	<span class="shrink-0 text-muted tabular-nums">{result.elevation} m</span>
 {/snippet}

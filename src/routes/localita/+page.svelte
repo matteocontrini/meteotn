@@ -76,7 +76,7 @@
 			class="mt-5 divide-y divide-hairline overflow-hidden rounded-[14px] bg-surface md:mt-8 md:columns-2 md:gap-5 md:divide-y-0 md:overflow-visible md:rounded-none md:bg-transparent lg:columns-3"
 		>
 			{#each valleys as { name, slug, towns } (slug)}
-				{@const isOpen = openValleys.has(slug)}
+				{const isOpen = $derived(openValleys.has(slug))}
 				<section id={slug} class="scroll-mt-5 break-inside-avoid md:pb-8">
 					<div
 						class="relative flex min-h-14 items-center justify-between gap-3 px-4 md:block md:min-h-0 md:px-0"

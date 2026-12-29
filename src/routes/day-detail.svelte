@@ -277,7 +277,7 @@
 			{@render phoneRowLabel(row.phoneLabel ?? row.label)}
 			<div class="flex text-[15px]">
 				{#each hours as hour, index (hour.time)}
-					{@const cell = row.getCell(hour)}
+					{const cell = $derived(row.getCell(hour))}
 					<div
 						class={[
 							'flex h-[30px] min-w-0 flex-1 items-center justify-center gap-0.5',
@@ -337,7 +337,7 @@
 						{#each hours as hour, index (hour.time)}
 							<td class={getDividerClass(index)}>
 								{#if hour.rainFall > 0}
-									{@const drops = getRainDrops(hour.rainFall)}
+									{const drops = $derived(getRainDrops(hour.rainFall))}
 									<div class="flex justify-center gap-px">
 										{#each { length: 4 }, drop}
 											<DropIcon class={['w-3', drop < drops ? 'text-rain' : 'text-drop-empty']} />
@@ -354,7 +354,7 @@
 						<tr class="h-10">
 							<th scope="row" class="text-left font-normal text-muted">{row.label}</th>
 							{#each hours as hour, index (hour.time)}
-								{@const cell = row.getCell(hour)}
+								{const cell = $derived(row.getCell(hour))}
 								<td class={getDividerClass(index)}>
 									<div
 										class="mx-0.5 flex h-7 items-center justify-center gap-[3px] rounded-[5px]"
