@@ -26,13 +26,13 @@ type SearchResult = {
 };
 
 /** Find the files of a run, in order from hour 0. Return null when some are not available yet. */
-async function findFiles(run: number): Promise<string[] | null> {
+async function findFiles(referenceTime: number): Promise<string[] | null> {
 	const response = await fetch(SEARCH_URL, {
 		method: 'POST',
 		headers: { 'content-type': 'application/json' },
 		body: JSON.stringify({
 			collections: [COLLECTION],
-			'forecast:reference_datetime': new Date(run).toISOString().replace('.000', ''),
+			'forecast:reference_datetime': new Date(referenceTime).toISOString().replace('.000', ''),
 			'forecast:variable': 'TOT_PREC',
 			'forecast:perturbed': false,
 			limit: 100
@@ -53,21 +53,25 @@ async function findFiles(run: number): Promise<string[] | null> {
 	return isComplete ? files : null;
 }
 
-/** Find the start time of the latest complete run */
-async function fetchLatestRun(): Promise<number> {
+/** Find the reference time of the latest complete run */
+async function fetchLatestReferenceTime(): Promise<number> {
 	const newest = Math.floor(Date.now() / RUN_INTERVAL) * RUN_INTERVAL;
 	for (let index = 0; index < RUNS_TO_CHECK; index++) {
-		const run = newest - index * RUN_INTERVAL;
-		if (await findFiles(run)) return run;
+		const referenceTime = newest - index * RUN_INTERVAL;
+		if (await findFiles(referenceTime)) return referenceTime;
 	}
 	throw new Error('MeteoSwiss has no complete run');
 }
 
-export const getLatestRun = cached('rain-forecast-run', fetchLatestRun, {
-	refreshAfter: MINUTE,
-	expireAfter: 24 * HOUR,
-	waitForRefresh: true
-});
+export const getLatestReferenceTime = cached(
+	'rain-forecast-reference-time',
+	fetchLatestReferenceTime,
+	{
+		refreshAfter: MINUTE,
+		expireAfter: 24 * HOUR,
+		waitForRefresh: true
+	}
+);
 
 /** Download the rain since the start of the run, in mm for each pixel */
 async function fetchTotals(url: string, grid: Uint32Array): Promise<Float32Array> {
@@ -88,8 +92,8 @@ async function readGrid(): Promise<Uint32Array> {
  * Download the hourly rain of an ICON-CH1 run, with the same pixel values as the radar.
  * See docs/radar-map.md. Return null when the run is not available.
  */
-export async function fetchRainForecast(run: number): Promise<Uint8Array | null> {
-	const files = await findFiles(run);
+export async function fetchRainForecast(referenceTime: number): Promise<Uint8Array | null> {
+	const files = await findFiles(referenceTime);
 	if (!files) return null;
 
 	const grid = await readGrid();

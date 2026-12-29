@@ -11,15 +11,15 @@ export const FORECAST_HOURS = 33;
 async function loadForecast(current: RadarImage[]): Promise<RadarImage[]> {
 	const latest = await fetch('/rain-forecast');
 	if (!latest.ok) throw new Error(`Rain forecast not available: ${latest.status}`);
-	const { run }: { run: number } = await latest.json();
-	if (current[0]?.time === run + HOUR) return current;
+	const { referenceTime }: { referenceTime: number } = await latest.json();
+	if (current[0]?.time === referenceTime + HOUR) return current;
 
-	const response = await fetch(`/rain-forecast/${run}`);
+	const response = await fetch(`/rain-forecast/${referenceTime}`);
 	if (!response.ok) throw new Error(`Rain forecast not available: ${response.status}`);
 	const values = new Uint8Array(await response.arrayBuffer());
 	const length = IMAGE_SIZE * IMAGE_SIZE;
 	return Array.from({ length: FORECAST_HOURS }, (_, index) => ({
-		time: run + (index + 1) * HOUR,
+		time: referenceTime + (index + 1) * HOUR,
 		isLoaded: true,
 		isForecast: true,
 		values: values.subarray(index * length, (index + 1) * length)

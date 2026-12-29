@@ -38,15 +38,15 @@ The lowest value on the map, 7 dBZ, is about 0.1 mm/h.
 ## Server routes
 
 - **`/radar/{time}`:** one radar image
-- **`/rain-forecast`:** the start time of the latest complete run. Cached for 5 min.
-- **`/rain-forecast/{run}`:** all the hours of a run, in one file of about 0.8 MB. Cached for 24 hours, because a run never changes.
+- **`/rain-forecast`:** the reference time of the latest complete run. Cached for 5 min.
+- **`/rain-forecast/{referenceTime}`:** all the hours of a run, in one file of about 0.8 MB. Cached for 24 hours, because a run never changes.
 
 To create the file of a run, the server downloads 34 files from MeteoSwiss (78 MB), so the first request after a new run takes about 10 s. The radar is already visible in the meantime.
 
-When MeteoSwiss is down, `/rain-forecast` returns the last known run. The map can show it only if the file is still in the Vercel CDN cache.
+When MeteoSwiss is down, `/rain-forecast` returns the reference time of the last known run. The map can show the forecast only if the file is still in the Vercel CDN cache.
 
 ## Model grid
 
 The points of the model are not in rows and columns. `src/lib/server/rain-forecast-grid.bin.gz` contains the nearest point for each pixel. To create it again, run `node scripts/create-rain-forecast-grid.ts`.
 
-If MeteoSwiss changes the grid, `/rain-forecast/{run}` returns 502 and the log says "MeteoSwiss changed the grid of the model". Update the number of points in `scripts/create-rain-forecast-grid.ts`, run the script, then copy the new identifier that it prints to `GRID_ID` in `src/lib/server/rain-forecast.ts`.
+If MeteoSwiss changes the grid, `/rain-forecast/{referenceTime}` returns 502 and the log says "MeteoSwiss changed the grid of the model". Update the number of points in `scripts/create-rain-forecast-grid.ts`, run the script, then copy the new identifier that it prints to `GRID_ID` in `src/lib/server/rain-forecast.ts`.

@@ -8,15 +8,15 @@ import type { RequestHandler } from './$types';
 const MAX_AGE = 24 * 60 * 60;
 
 export const GET: RequestHandler = async ({ params }) => {
-	const run = Number(params.run);
-	const age = Date.now() - run;
-	if (run % RUN_INTERVAL !== 0 || !(age >= 0 && age < MAX_AGE * 1000)) {
+	const referenceTime = Number(params.referenceTime);
+	const age = Date.now() - referenceTime;
+	if (referenceTime % RUN_INTERVAL !== 0 || !(age >= 0 && age < MAX_AGE * 1000)) {
 		return new Response(null, { status: 404 });
 	}
 
 	let values: Uint8Array | null;
 	try {
-		values = await fetchRainForecast(run);
+		values = await fetchRainForecast(referenceTime);
 	} catch (error) {
 		logger.warn(`Rain forecast not available: ${error}`);
 		return new Response(null, { status: 502 });
