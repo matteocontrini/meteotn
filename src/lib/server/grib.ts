@@ -8,7 +8,7 @@ export type GribMessage = {
 
 /** Split a GRIB2 file into messages */
 export function* readMessages(file: Buffer): Generator<GribMessage> {
-	for (let offset = 0; offset < file.length; ) {
+	for (let offset = 0; offset < file.length;) {
 		const length = Number(file.readBigUInt64BE(offset + 8));
 		yield readMessage(file.subarray(offset, offset + length));
 		offset += length;
@@ -20,7 +20,7 @@ export function readMessage(message: Buffer): GribMessage {
 	if (message.toString('latin1', 0, 4) !== 'GRIB') throw new Error('Not a GRIB file');
 
 	const sections: Buffer[] = [];
-	for (let offset = 16; message.toString('latin1', offset, offset + 4) !== '7777'; ) {
+	for (let offset = 16; message.toString('latin1', offset, offset + 4) !== '7777';) {
 		const length = message.readUInt32BE(offset);
 		if (length === 0) throw new Error('Invalid GRIB section');
 		sections[message[offset + 4]] = message.subarray(offset, offset + length);

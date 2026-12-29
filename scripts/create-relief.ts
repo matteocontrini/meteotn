@@ -74,7 +74,7 @@ const border = ring.map(([longitude, latitude]) => {
 /** Decode a PNG image with 8 bits for each of the red, green and blue channels */
 function decodePng(png: Buffer): Buffer {
 	const chunks: Buffer[] = [];
-	for (let offset = 8; offset < png.length; ) {
+	for (let offset = 8; offset < png.length;) {
 		const length = png.readUInt32BE(offset);
 		const type = png.toString('latin1', offset + 4, offset + 8);
 		const data = png.subarray(offset + 8, offset + 8 + length);
