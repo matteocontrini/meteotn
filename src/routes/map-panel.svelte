@@ -17,6 +17,7 @@
 	import 'maplibre-gl/dist/maplibre-gl.css';
 	import { onMount, tick, untrack, type Snippet } from 'svelte';
 	import LoadingLabel from './loading-label.svelte';
+	import MapCredits, { type MapSource } from './map-credits.svelte';
 	import MapRuler from './map-ruler.svelte';
 
 	interface Props {
@@ -45,7 +46,8 @@
 		filter?: (images: T[]) => T[];
 		/** Get the name of the data that is not in the images, for example when a source fails */
 		getMissing?: (images: T[]) => string | null;
-		credits: Snippet;
+		/** Sources of the images */
+		sources: MapSource[];
 		legend?: Snippet;
 	}
 
@@ -64,7 +66,7 @@
 		hasLazyHistory = false,
 		filter = (images) => images,
 		getMissing = () => null,
-		credits,
+		sources,
 		legend
 	}: Props = $props();
 
@@ -92,6 +94,7 @@
 	// Don't use page.state, because SvelteKit clears it when the page refreshes the forecast
 	let isExpanded = $state(false);
 	let isCollapsing = false;
+	let areCreditsOpen = $state(false);
 	let canZoomIn = $state(true);
 	let canZoomOut = $state(true);
 
@@ -173,10 +176,10 @@
 		return () => newMap.remove();
 	});
 
-	/** On small maps, leave space for the legend, which is above the credits */
+	/** On small maps, leave space for the button at the top and the legend at the bottom */
 	function getFitOptions() {
-		const bottom = legend && mapElement.clientWidth < 560 ? 56 : 0;
-		return { padding: { top: 0, right: 0, bottom, left: 0 } };
+		const space = legend && mapElement.clientWidth < 560 ? 28 : 0;
+		return { padding: { top: space, right: 0, bottom: space, left: 0 } };
 	}
 
 	function updateZoomLimits() {
@@ -362,6 +365,7 @@
 		// Add a history entry, so that the back button closes the map
 		pushState('', {});
 		isExpanded = true;
+		areCreditsOpen = false;
 	}
 
 	function collapse() {
@@ -374,12 +378,12 @@
 	function handlePopState() {
 		isExpanded = false;
 		isCollapsing = false;
+		areCreditsOpen = false;
 	}
 </script>
 
 <svelte:window onpopstate={handlePopState} />
 
-<!-- eslint-disable svelte/no-navigation-without-resolve -- the links go to other sites -->
 <dialog
 	bind:this={dialog}
 	open
@@ -491,21 +495,29 @@
 			</p>
 		{/if}
 
+		{#if areCreditsOpen}
+			<!-- Close the credits with a click on the map, without enlarging it -->
+			<button
+				type="button"
+				tabindex="-1"
+				aria-hidden="true"
+				onclick={() => (areCreditsOpen = false)}
+				class="absolute inset-0 z-10"
+			></button>
+		{/if}
+
 		<div
 			class="pointer-events-none absolute inset-x-2 bottom-2 z-10 flex flex-wrap items-end gap-1.5"
 		>
 			{#if legend}
-				<div class="rounded-[7px] bg-surface/85 px-2.5 py-1 text-[13px]">{@render legend()}</div>
+				<!-- On narrow phones, shrink the legend to keep the credits in the same row -->
+				<div
+					class="max-w-max min-w-0 flex-1 basis-28 rounded-[5px] bg-surface/85 px-2 text-xs leading-5"
+				>
+					{@render legend()}
+				</div>
 			{/if}
-			<p
-				class="pointer-events-auto ml-auto rounded-[5px] bg-surface/85 px-1.5 text-xs leading-5 text-muted"
-			>
-				{@render credits()},
-				<a href="https://openfreemap.org">OpenFreeMap</a>,
-				<a href="https://www.openmaptiles.org/">OpenMapTiles</a>,
-				<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>,
-				<a href="https://www.istat.it/note-legali/">ISTAT</a>
-			</p>
+			<MapCredits {sources} bind:isOpen={areCreditsOpen} />
 		</div>
 	</div>
 

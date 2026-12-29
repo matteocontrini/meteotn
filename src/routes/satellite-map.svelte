@@ -2,6 +2,7 @@
 	import type { Town } from '$lib/api';
 	import { AREAS, IMAGE_INTERVAL, loadImages } from '$lib/satellite/images';
 	import { NAMES_ZOOM, SatelliteLayer } from '$lib/satellite/layer';
+	import type { MapSource } from './map-credits.svelte';
 	import MapPanel from './map-panel.svelte';
 
 	interface Props {
@@ -11,10 +12,19 @@
 	let { town }: Props = $props();
 
 	const layer = new SatelliteLayer();
-	const year = new Date().getFullYear();
+	const sources: MapSource[] = [
+		{
+			label: 'Satellite',
+			links: [
+				{
+					name: `Dati EUMETSAT Meteosat ${new Date().getFullYear()}`,
+					url: 'https://www.eumetsat.int'
+				}
+			]
+		}
+	];
 </script>
 
-<!-- eslint-disable svelte/no-navigation-without-resolve -- the links go to other sites -->
 <MapPanel
 	{town}
 	title="Satellite"
@@ -28,8 +38,5 @@
 	trentoMinZoom={NAMES_ZOOM}
 	load={loadImages}
 	hasLazyHistory
->
-	{#snippet credits()}
-		<a href="https://www.eumetsat.int">Dati EUMETSAT Meteosat {year}</a>
-	{/snippet}
-</MapPanel>
+	{sources}
+/>

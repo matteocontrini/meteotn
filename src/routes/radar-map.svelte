@@ -5,6 +5,7 @@
 	import { IMAGE_INTERVAL, type RadarImage } from '$lib/radar/images';
 	import { RadarLayer } from '$lib/radar/layer';
 	import { mode } from 'mode-watcher';
+	import type { MapSource } from './map-credits.svelte';
 	import MapPanel from './map-panel.svelte';
 
 	interface Props {
@@ -12,6 +13,22 @@
 	}
 
 	let { town }: Props = $props();
+
+	const sources: MapSource[] = [
+		{
+			label: 'Radar',
+			links: [{ name: 'Meteo Trentino', url: 'https://www.meteotrentino.it' }]
+		},
+		{
+			label: 'Previsione',
+			links: [
+				{
+					name: 'MeteoSvizzera',
+					url: 'https://www.meteosvizzera.admin.ch/tempo/sistemi-di-allerta-e-previsione/sistema-di-previsione-numerica-icon.html'
+				}
+			]
+		}
+	];
 
 	const layer = new RadarLayer();
 	let isDark = $derived(mode.current === 'dark');
@@ -24,7 +41,6 @@
 	}
 </script>
 
-<!-- eslint-disable svelte/no-navigation-without-resolve -- the links go to other sites -->
 <MapPanel
 	{town}
 	title="Radar e previsione"
@@ -38,18 +54,13 @@
 	load={loadRadarAndForecast}
 	filter={selectImages}
 	{getMissing}
+	{sources}
 >
-	{#snippet credits()}
-		<a href="https://www.meteotrentino.it">Meteo Trentino</a>,
-		<a
-			href="https://www.meteosvizzera.admin.ch/tempo/sistemi-di-allerta-e-previsione/sistema-di-previsione-numerica-icon.html"
-			>MeteoSvizzera</a
-		>
-	{/snippet}
 	{#snippet legend()}
-		<div class="flex items-center gap-[7px]">
+		<div class="flex items-center gap-1.5">
 			<span>debole</span>
-			<span class="h-2 w-14 rounded-full" style:background={getLegendGradient(isDark)}></span>
+			<span class="h-2 w-14 min-w-4 rounded-full" style:background={getLegendGradient(isDark)}
+			></span>
 			<span>forte</span>
 		</div>
 	{/snippet}
