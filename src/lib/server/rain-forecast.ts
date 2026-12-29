@@ -10,7 +10,8 @@ const SEARCH_URL = 'https://data.geo.admin.ch/api/stac/v1/search';
 const COLLECTION = 'ch.meteoschweiz.ogd-forecasting-icon-ch1';
 /** Grid that rain-forecast-grid.bin.gz was created for */
 const GRID_ID = '17643da2574959b644d254a3cd6e2bc0';
-const TIMEOUT = 20_000;
+const SEARCH_TIMEOUT = 5_000;
+const DOWNLOAD_TIMEOUT = 20_000;
 const PARALLEL_DOWNLOADS = 6;
 const RUNS_TO_CHECK = 4;
 
@@ -33,7 +34,7 @@ async function findFiles(run: number): Promise<string[] | null> {
 			'forecast:perturbed': false,
 			limit: 100
 		}),
-		signal: AbortSignal.timeout(TIMEOUT)
+		signal: AbortSignal.timeout(SEARCH_TIMEOUT)
 	});
 	if (!response.ok) throw new Error(`MeteoSwiss returned ${response.status}`);
 
@@ -61,7 +62,7 @@ export async function fetchLatestRun(): Promise<number> {
 
 /** Download the rain since the start of the run, in mm for each pixel */
 async function fetchTotals(url: string, grid: Uint32Array): Promise<Float32Array> {
-	const response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT) });
+	const response = await fetch(url, { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT) });
 	if (!response.ok) throw new Error(`MeteoSwiss returned ${response.status}`);
 	const { gridId, getValue } = readMessage(Buffer.from(await response.arrayBuffer()));
 	if (gridId !== GRID_ID) throw new Error('MeteoSwiss changed the grid of the model');
