@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Town } from '$lib/api';
+	import { ImagePlayer } from '$lib/map/image-player.svelte';
 	import { getLegendGradient } from '$lib/radar/colors';
 	import { loadRadarAndForecast, selectImages } from '$lib/radar/forecast';
 	import { IMAGE_INTERVAL, type RadarImage } from '$lib/radar/images';
@@ -21,6 +22,14 @@
 	];
 
 	const layer = new RadarLayer();
+	const player = new ImagePlayer<RadarImage>({
+		layer,
+		interval: IMAGE_INTERVAL,
+		playInterval: 500,
+		load: loadRadarAndForecast,
+		filter: selectImages,
+		getMissing
+	});
 	let isDark = $derived(mode.current === 'dark');
 
 	$effect(() => layer.setDark(isDark));
@@ -34,16 +43,11 @@
 <MapPanel
 	{town}
 	title="Radar e previsione"
-	interval={IMAGE_INTERVAL}
-	playInterval={500}
-	{layer}
+	{player}
 	theme={isDark ? 'dark' : 'light'}
 	bounds={[10.35, 45.55, 12.05, 46.72]}
 	maxBounds={[8.2, 44.6, 14.2, 48.3]}
 	maxZoom={12}
-	load={loadRadarAndForecast}
-	filter={selectImages}
-	{getMissing}
 	{sources}
 >
 	{#snippet legend()}

@@ -1,5 +1,7 @@
 <script lang="ts">
 	import type { Town } from '$lib/api';
+	import { ImagePlayer } from '$lib/map/image-player.svelte';
+	import type { MapImage } from '$lib/map/layer';
 	import { AREAS, IMAGE_INTERVAL, loadImages } from '$lib/satellite/images';
 	import { NAMES_ZOOM, SatelliteLayer } from '$lib/satellite/layer';
 	import { getEumetsat } from '$lib/sources';
@@ -12,22 +14,24 @@
 
 	let { town }: Props = $props();
 
-	const layer = new SatelliteLayer();
+	const player = new ImagePlayer<MapImage>({
+		layer: new SatelliteLayer(),
+		interval: IMAGE_INTERVAL,
+		playInterval: 250,
+		load: loadImages,
+		hasLazyHistory: true
+	});
 	const sources: MapSource[] = [{ label: 'Satellite', links: [getEumetsat()] }];
 </script>
 
 <MapPanel
 	{town}
 	title="Satellite"
-	interval={IMAGE_INTERVAL}
-	playInterval={250}
-	{layer}
+	{player}
 	theme="satellite"
 	bounds={[-11.4, 35, 32.6, 57]}
 	maxBounds={AREAS.europe.bounds}
 	maxZoom={6}
 	trentoMinZoom={NAMES_ZOOM}
-	load={loadImages}
-	hasLazyHistory
 	{sources}
 />
