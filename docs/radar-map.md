@@ -43,6 +43,8 @@ The lowest value on the map, 7 dBZ, is about 0.1 mm/h.
 
 To create the file of a run, the server downloads 34 files from MeteoSwiss (78 MB), so the first request after a new run takes about 10 s. The radar is already visible in the meantime.
 
+When MeteoSwiss is down, `/rain-forecast` returns the last known run. The map can show it only if the file is still in the Vercel CDN cache.
+
 ## Model grid
 
 The points of the model are not in rows and columns. `src/lib/server/rain-forecast-grid.bin.gz` contains the nearest point for each pixel. To create it again, run `node scripts/create-rain-forecast-grid.ts`.

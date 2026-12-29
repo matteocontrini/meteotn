@@ -3,6 +3,7 @@ import { MIN_DBZ, rainToDbz, toPixelValue } from '$lib/radar/colors';
 import { FORECAST_HOURS, RUN_INTERVAL } from '$lib/radar/forecast';
 import { IMAGE_SIZE } from '$lib/radar/images';
 import { gunzipSync } from 'node:zlib';
+import { cached } from './cache';
 import gridUrl from './rain-forecast-grid.bin.gz?url';
 import { readMessage } from './grib';
 
@@ -14,6 +15,8 @@ const SEARCH_TIMEOUT = 5_000;
 const DOWNLOAD_TIMEOUT = 20_000;
 const PARALLEL_DOWNLOADS = 6;
 const RUNS_TO_CHECK = 4;
+const MINUTE = 60;
+const HOUR = 60 * MINUTE;
 
 type SearchResult = {
 	features: {
@@ -51,7 +54,7 @@ async function findFiles(run: number): Promise<string[] | null> {
 }
 
 /** Find the start time of the latest complete run */
-export async function fetchLatestRun(): Promise<number> {
+async function fetchLatestRun(): Promise<number> {
 	const newest = Math.floor(Date.now() / RUN_INTERVAL) * RUN_INTERVAL;
 	for (let index = 0; index < RUNS_TO_CHECK; index++) {
 		const run = newest - index * RUN_INTERVAL;
@@ -59,6 +62,12 @@ export async function fetchLatestRun(): Promise<number> {
 	}
 	throw new Error('MeteoSwiss has no complete run');
 }
+
+export const getLatestRun = cached('rain-forecast-run', fetchLatestRun, {
+	refreshAfter: MINUTE,
+	expireAfter: 24 * HOUR,
+	waitForRefresh: true
+});
 
 /** Download the rain since the start of the run, in mm for each pixel */
 async function fetchTotals(url: string, grid: Uint32Array): Promise<Float32Array> {
