@@ -1,8 +1,10 @@
+import { fetchJson } from '$lib/server/fetch-json';
 import { createTownSlug } from '$lib/slug';
 import { parseISO } from 'date-fns/parseISO';
 import { tz } from '@date-fns/tz';
 
 const trentinoVenueId = 'fba93146-7192-4190-adab-605435fdeea1';
+const TIMEOUT = 5_000;
 
 /**
  * Parses a datetime string as Italian local time (Europe/Rome timezone).
@@ -26,9 +28,10 @@ export type TimeIdMappings = {
 };
 
 export async function fetchTimeIdMappings() {
-	const url = 'https://meteo.report/var/data/forecasts/bulletin.json';
-	const res = await fetch(url);
-	const data = await res.json();
+	const data = await fetchJson<Record<'1440' | 'instant', ApiTimeEntry[]>>(
+		'https://meteo.report/var/data/forecasts/bulletin.json',
+		TIMEOUT
+	);
 
 	const toMapping = (entries: ApiTimeEntry[]) =>
 		entries.reduce(
@@ -55,10 +58,10 @@ type ApiIconEntry = {
 export type IconMappings = Record<string, { day: string; night: string; name: string }>;
 
 export async function fetchIcons() {
-	const url = 'https://manager.meteo.report/api/sky_conditions/';
-	const res = await fetch(url);
-	if (!res.ok) throw new Error(`${url} returned ${res.status}`);
-	const data = await res.json();
+	const data = await fetchJson<ApiIconEntry[]>(
+		'https://manager.meteo.report/api/sky_conditions/',
+		TIMEOUT
+	);
 	// Convert array to Record with icon IDs as keys
 	return data.reduce((acc: IconMappings, curr: ApiIconEntry) => {
 		acc[curr.id] = {
@@ -99,6 +102,12 @@ type ApiHourlyForecastEntry = {
 	sunshine_duration: number;
 };
 
+type ApiForecast = {
+	start: string;
+	'1440': Record<string, ApiDailyForecastEntry>;
+	'180': Record<string, ApiHourlyForecastEntry>;
+};
+
 export type DayForecast = {
 	date: Date;
 	skyCondition: string;
@@ -131,13 +140,15 @@ export type DayData = {
 		rainFall: number;
 	};
 	hourlyForecasts: HourlyForecast[];
-	bulletin?: Bulletin;
+	/** Null when the bulletins are not available, undefined when there is none for the day */
+	bulletin?: Bulletin | null;
 };
 
 export async function fetchForecasts(venueId: string) {
-	const url = `https://meteo.report/var/data/forecasts/${venueId}.json`;
-	const [res, timeMappings] = await Promise.all([fetch(url), fetchTimeIdMappings()]);
-	const data = await res.json();
+	const [data, timeMappings] = await Promise.all([
+		fetchJson<ApiForecast>(`https://meteo.report/var/data/forecasts/${venueId}.json`, TIMEOUT),
+		fetchTimeIdMappings()
+	]);
 
 	const start = parseLocalDateTime(data.start);
 
@@ -195,8 +206,8 @@ export type ProvinceForecast = {
 
 /** Fetch the forecasts of all the given towns, for each day */
 export async function fetchProvinceForecasts(townIds: string[]): Promise<ProvinceForecast[]> {
-	const signal = AbortSignal.timeout(5000);
 	const { daily } = await fetchTimeIdMappings();
+	const signal = AbortSignal.timeout(TIMEOUT);
 	const days = await Promise.all(
 		Object.entries(daily).map(async ([id, start]) => {
 			const url = `https://meteo.report/var/data/forecasts/${id}.json`;
@@ -266,9 +277,7 @@ export type Town = {
 export async function fetchTowns() {
 	// Filter in the API, because the full list takes about 10 seconds
 	const url = `https://manager.meteo.report/api/venues/?id_region=${trentinoVenueId}&id_venue_type=2`;
-	const res = await fetch(url);
-	if (!res.ok) throw new Error(`${url} returned ${res.status}`);
-	const data = await res.json();
+	const data = await fetchJson<ApiVenueEntry[]>(url, TIMEOUT);
 	return data.map(
 		(entry: ApiVenueEntry) =>
 			({
@@ -305,9 +314,10 @@ export type Bulletin = {
 };
 
 export async function fetchBulletins() {
-	const url = 'https://meteo.report/var/data/bulletins/it/bulletins.json';
-	const res = await fetch(url);
-	const data = await res.json();
+	const data = await fetchJson<ApiBulletinEntry[]>(
+		'https://meteo.report/var/data/bulletins/it/bulletins.json',
+		TIMEOUT
+	);
 	return data
 		.filter((entry: ApiBulletinEntry) => entry.id_venue === trentinoVenueId)
 		.map(

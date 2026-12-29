@@ -148,16 +148,22 @@
 				<h2 class="text-[22px] leading-tight font-semibold tracking-tight md:text-[26px]">
 					{formatDayTitle(day.date)}
 				</h2>
-				{#if day.bulletin}
+				{#if day.bulletin !== undefined}
 					<h3 class="mt-3 leading-snug font-semibold md:mt-4 md:text-[17px]">
 						Bollettino provinciale
 					</h3>
-					<p class="mt-1 leading-normal text-pretty md:text-[17px]">{day.bulletin.content}</p>
-					<p class="mt-2 text-[15px] text-muted">
-						Aggiornato il
-						{formatDate(day.bulletin.lastUpdate, { day: 'numeric', month: 'long' })}
-						alle {formatHour(day.bulletin.lastUpdate)}
-					</p>
+					{#if day.bulletin}
+						<p class="mt-1 leading-normal text-pretty md:text-[17px]">{day.bulletin.content}</p>
+						<p class="mt-2 text-[15px] text-muted">
+							Aggiornato il
+							{formatDate(day.bulletin.lastUpdate, { day: 'numeric', month: 'long' })}
+							alle {formatHour(day.bulletin.lastUpdate)}
+						</p>
+					{:else}
+						<p class="mt-1 leading-normal text-muted md:text-[17px]">
+							Il bollettino non è disponibile. Riprova tra qualche minuto.
+						</p>
+					{/if}
 				{/if}
 			</div>
 			<div>

@@ -372,14 +372,14 @@
 		</div>
 
 		<div class="hidden max-w-[60ch] flex-[1_1_280px] md:block">
-			{#if day.bulletin}
+			{#if day.bulletin !== undefined}
 				{@render bulletin('text-[17px]')}
 			{/if}
 		</div>
 	</div>
 </section>
 
-{#if day.bulletin}
+{#if day.bulletin !== undefined}
 	<section class="px-2 pt-6 md:hidden">
 		{@render bulletin('text-[22px]')}
 	</section>
@@ -387,12 +387,16 @@
 
 {#snippet bulletin(headingClass: string)}
 	<h3 class={['leading-snug font-semibold', headingClass]}>Bollettino provinciale</h3>
-	<p class="mt-2.5 text-[17px] leading-normal text-pretty">{day.bulletin?.content}</p>
 	{#if day.bulletin}
+		<p class="mt-2.5 text-[17px] leading-normal text-pretty">{day.bulletin.content}</p>
 		<p class="mt-2.5 text-[15px] text-muted">
 			Aggiornato il
 			{formatDate(day.bulletin.lastUpdate, { day: 'numeric', month: 'long' })}
 			alle {formatHour(day.bulletin.lastUpdate)}
+		</p>
+	{:else}
+		<p class="mt-2.5 text-[17px] leading-normal text-muted">
+			Il bollettino non è disponibile. Riprova tra qualche minuto.
 		</p>
 	{/if}
 {/snippet}

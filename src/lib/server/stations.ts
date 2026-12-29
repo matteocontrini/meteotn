@@ -1,5 +1,6 @@
 import type { Town } from '$lib/api';
 import { cached } from '$lib/server/cache';
+import { fetchJson } from '$lib/server/fetch-json';
 
 const BASE_URL = 'https://archivio.meteotrentino.it/share';
 const TIMEOUT = 2000;
@@ -44,15 +45,9 @@ export type Measurement = {
 	time: Date;
 };
 
-async function fetchJson<T>(path: string): Promise<T> {
-	const response = await fetch(`${BASE_URL}/${path}`, { signal: AbortSignal.timeout(TIMEOUT) });
-	if (!response.ok) throw new Error(`Meteotrentino returned ${response.status} for ${path}`);
-	return response.json();
-}
-
 /** Download the list of stations. See docs/station-data-sources.md */
 async function fetchStations(): Promise<Station[]> {
-	const { features } = await fetchJson<ApiStations>('catalog/stations.json');
+	const { features } = await fetchJson<ApiStations>(`${BASE_URL}/catalog/stations.json`, TIMEOUT);
 	return features.flatMap(({ geometry, properties: { code, name, alt } }) => {
 		const [longitude, latitude] = geometry.coordinates;
 		return alt === null ? [] : { code, name, longitude, latitude, elevation: alt };
@@ -61,7 +56,7 @@ async function fetchStations(): Promise<Station[]> {
 
 /** Download the last temperature of each station */
 async function fetchReadings(): Promise<Record<string, Reading>> {
-	const { stations } = await fetchJson<ApiLatest>('live/latest.json');
+	const { stations } = await fetchJson<ApiLatest>(`${BASE_URL}/live/latest.json`, TIMEOUT);
 	const readings: Record<string, Reading> = {};
 	for (const [code, variables] of Object.entries(stations)) {
 		if (!variables[TEMPERATURE]) continue;

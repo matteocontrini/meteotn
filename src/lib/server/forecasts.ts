@@ -7,6 +7,7 @@ import {
 } from '$lib/api';
 import { getDateKey } from '$lib/forecast';
 import { cached } from '$lib/server/cache';
+import { optional } from '$lib/server/optional';
 import { getTowns } from '$lib/server/towns';
 
 const MINUTE = 60;
@@ -24,7 +25,7 @@ export const getProvinceForecasts = cached(
 export async function fetchDays(townId: string): Promise<DayData[]> {
 	const [{ daily, hourly }, bulletins] = await Promise.all([
 		fetchForecasts(townId),
-		fetchBulletins()
+		optional('Bulletins', fetchBulletins(), null)
 	]);
 	const today = getDateKey(new Date());
 
@@ -34,6 +35,6 @@ export async function fetchDays(townId: string): Promise<DayData[]> {
 			date,
 			dailyForecast,
 			hourlyForecasts: hourly.filter(({ time }) => getDateKey(time) === getDateKey(date)),
-			bulletin: bulletins.find(({ start, end }) => date >= start && date <= end)
+			bulletin: bulletins && bulletins.find(({ start, end }) => date >= start && date <= end)
 		}));
 }
