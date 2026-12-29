@@ -19,7 +19,7 @@
 		class="-mx-3 flex gap-2 overflow-x-auto px-3 md:mx-0 md:flex-wrap md:gap-2.5 md:overflow-visible md:px-0"
 	>
 		{#each towns as { slug, name, forecast } (slug)}
-			<li>
+			<li class="shrink-0">
 				<button
 					type="button"
 					onclick={() => onselect(slug)}
